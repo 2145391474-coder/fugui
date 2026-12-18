@@ -1,0 +1,2868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>富贵的 Minecraft 小站</title>
+<meta name="theme-color" content="#fffdf8" />
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin />
+<!-- 字体用「不阻塞」的方式加载：万一这个字体服务器慢或者打不开，
+     页面和所有交互照样能立刻跑起来（以前它会把整页脚本卡住） -->
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;700&display=swap" media="print" onload="this.media='all'" />
+<noscript><link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;700&display=swap" /></noscript>
+<style>
+/* ===== 基础 ===== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --cream:#fffdf8; --paper:#ffffff;
+  --ink:#3f525c; --ink-soft:#7c8f99; --line:#ecebe4;
+  --pink:#ffb3c6; --pink-deep:#ff8fab;
+  --mint:#a8e0cd; --mint-deep:#7fcfb5;
+  --sky:#b6dcf0; --sky-deep:#87c6e6;
+  --lav:#d6cff2; --lav-deep:#b8aae8;
+  --sun:#ffe3a3;
+  --r-lg:26px; --r-md:18px; --r-sm:12px;
+  --shadow:0 14px 34px -18px rgba(88,120,135,.42), 0 2px 8px -4px rgba(88,120,135,.16);
+  --shadow-hover:0 22px 44px -20px rgba(88,120,135,.5), 0 4px 12px -6px rgba(88,120,135,.2);
+}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--ink); background:var(--cream);
+  line-height:1.7; font-size:16px;
+  min-height:100vh; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(1100px 700px at 12% -10%, #eaf7f2 0%, rgba(234,247,242,0) 62%),
+    radial-gradient(900px 620px at 92% 4%, #fdeef2 0%, rgba(253,238,242,0) 60%),
+    radial-gradient(900px 700px at 60% 108%, #eef4fd 0%, rgba(238,244,253,0) 62%),
+    var(--cream);
+}
+/* 漂浮光斑：用径向渐变代替大半径 blur，手机上省很多性能 */
+.blobs{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;opacity:.6;animation:float 16s ease-in-out infinite}
+.blob.b1{width:520px;height:520px;left:-150px;top:-40px;background:radial-gradient(circle at 50% 50%,rgba(205,238,226,.95) 0%,rgba(205,238,226,.55) 38%,rgba(205,238,226,0) 70%)}
+.blob.b2{width:460px;height:460px;right:-140px;top:20%;background:radial-gradient(circle at 50% 50%,rgba(255,224,232,.95) 0%,rgba(255,224,232,.55) 38%,rgba(255,224,232,0) 70%);animation-delay:-5s}
+.blob.b3{width:500px;height:500px;left:30%;bottom:-220px;background:radial-gradient(circle at 50% 50%,rgba(219,232,251,.95) 0%,rgba(219,232,251,.55) 38%,rgba(219,232,251,0) 70%);animation-delay:-9s}
+@keyframes float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(10px,-26px,0) scale(1.06)}}
+@media (prefers-reduced-motion: reduce){.blob{animation:none}}
+
+.shell{width:100%;max-width:1000px;margin:0 auto;padding:0 20px}
+
+/* ===== 顶栏 ===== */
+header{
+  position:sticky; top:0; z-index:50;
+  backdrop-filter:saturate(160%) blur(14px); -webkit-backdrop-filter:saturate(160%) blur(14px);
+  background:rgba(255,253,248,.78);
+  border-bottom:1px solid rgba(236,235,228,.9);
+}
+.bar{display:flex;align-items:center;gap:12px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}
+.mark{
+  width:34px;height:34px;border-radius:11px;flex:none;
+  display:grid;place-items:center;
+  background:linear-gradient(140deg,#ffe1e8,#dff3ea 55%,#dfeafb);
+  color:#5b7280;font-size:15px;font-weight:700;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.8), 0 6px 14px -8px rgba(120,150,165,.7);
+}
+.brand b{font-size:16px;font-weight:500;letter-spacing:.06em;white-space:nowrap}
+.brand .txt{font-size:11px;color:var(--ink-soft);letter-spacing:.14em;white-space:nowrap}
+.brand .txt i{font-style:normal}
+.spacer{flex:1}
+.icon-btn{
+  appearance:none;border:none;cursor:pointer;
+  width:42px;height:42px;border-radius:14px;flex:none;
+  display:grid;place-items:center;
+  background:#fff; border:1px solid var(--line);
+  color:var(--ink-soft); font-size:17px; line-height:1;
+  box-shadow:0 6px 16px -12px rgba(88,120,135,.8);
+  transition:transform .22s cubic-bezier(.3,1.6,.5,1), box-shadow .22s, background .2s;
+}
+.icon-btn:hover{transform:translateY(-2px);background:#fffdf5}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.on{color:#e58ea8}
+
+/* ===== 视图 ===== */
+main{padding:30px 0 70px}
+.view{display:none;animation:viewIn .45s cubic-bezier(.22,.9,.3,1) both}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ===== 首页 Hero ===== */
+.hero{text-align:center;padding:26px 0 34px}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 14px;border-radius:999px;
+  background:rgba(255,255,255,.85);border:1px solid var(--line);
+  font-size:12.5px;color:var(--ink-soft);letter-spacing:.05em;
+  box-shadow:0 6px 16px -14px rgba(88,120,135,.9);
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--mint-deep);box-shadow:0 0 0 3px rgba(127,207,181,.22)}
+h1{
+  font-family:"Noto Serif SC","Noto Sans SC",serif;
+  font-size:clamp(30px,6.4vw,46px);font-weight:700;
+  margin:16px 0 14px;letter-spacing:.06em;line-height:1.24;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+h1 span{
+  display:block;
+  background:linear-gradient(96deg,#6f8894,#a6bfae 45%,#c9a9b8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+h1 .l2{font-size:.78em;letter-spacing:.1em}
+.tagline{color:var(--ink-soft);font-size:15px;margin:0;letter-spacing:.03em}
+.tagline em{font-style:normal;color:#8bb8a5}
+
+/* ===== 功能卡 ===== */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.card{
+  position:relative;display:block;text-decoration:none;color:inherit;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:24px 22px 22px;overflow:hidden;
+  box-shadow:var(--shadow);
+  transition:transform .28s cubic-bezier(.25,1.4,.5,1), box-shadow .28s, border-color .28s;
+  cursor:pointer; text-align:left;
+}
+.card::after{
+  content:"";position:absolute;right:-40px;top:-46px;width:132px;height:132px;border-radius:50%;
+  background:var(--halo,#eaf6f0);opacity:.85;transition:transform .5s ease;
+}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow-hover);border-color:#e6e4da}
+.card:hover::after{transform:scale(1.16)}
+.card:active{transform:translateY(-1px) scale(.985)}
+.card .ico{
+  position:relative;z-index:1;
+  width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+  font-size:23px;margin-bottom:16px;
+  background:linear-gradient(145deg,#ffffff,#f7f8f4);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9), 0 10px 20px -14px rgba(88,120,135,.9);
+}
+.card h3{margin:0 0 6px;font-size:19px;font-weight:500;letter-spacing:.04em;position:relative;z-index:1}
+.card p{margin:0;font-size:13.5px;color:var(--ink-soft);position:relative;z-index:1}
+.card .go{
+  position:relative;z-index:1;margin-top:16px;display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;color:#7fa9bc;letter-spacing:.04em;
+}
+.card .go i{font-style:normal;transition:transform .28s}
+.card:hover .go i{transform:translateX(4px)}
+.card .thumb{
+  position:absolute;z-index:1;right:16px;top:16px;width:86px;height:86px;
+  border-radius:18px;overflow:hidden;transform:rotate(-4deg);
+  border:2px solid rgba(255,255,255,.92);
+  box-shadow:0 14px 26px -16px rgba(88,120,135,.95);
+  transition:transform .4s cubic-bezier(.25,1.4,.5,1);
+}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.card:hover .thumb{transform:rotate(0deg) scale(1.05)}
+
+/* ===== 首页卡片：大小错落的清新排布 ===== */
+.grid{
+  position:relative;
+  grid-template-columns:repeat(12,1fr);
+  gap:22px 16px;
+  margin-top:16px;
+  align-items:start;
+}
+/* 背后一团很淡的绿意 */
+.grid::before{
+  content:"";position:absolute;z-index:-1;left:-40px;top:16%;
+  width:260px;height:260px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 45% 45%,rgba(168,224,205,.34),rgba(168,224,205,0) 70%);
+  filter:blur(6px);
+}
+.grid::after{
+  content:"";position:absolute;z-index:-1;right:-30px;bottom:12%;
+  width:220px;height:220px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,rgba(255,179,198,.26),rgba(255,179,198,0) 70%);
+  filter:blur(6px);
+}
+.grid > .card{
+  grid-column:span 6;
+  background:linear-gradient(176deg,#ffffff 0%,#ffffff 58%,var(--halo,#f4faf6) 132%);
+  transform:rotate(var(--tilt,0deg));
+  transition:transform .36s cubic-bezier(.25,1.4,.5,1), box-shadow .3s, border-color .3s;
+}
+.grid > .card:hover{transform:translateY(-6px) rotate(calc(var(--tilt,0deg) * .25))}
+.grid > .card:active{transform:translateY(-1px) scale(.988) rotate(0deg)}
+/* 卡片右下角的小花小草，很淡 */
+.grid > .card::before{
+  position:absolute;z-index:0;right:20px;bottom:14px;
+  font-size:15px;line-height:1;opacity:.42;pointer-events:none;
+}
+.grid > .card:nth-child(1){grid-column:span 7;--tilt:-.8deg;margin-top:2px;border-radius:32px 22px 26px 24px}
+.grid > .card:nth-child(2){grid-column:span 5;--tilt:.9deg;margin-top:-8px;border-radius:22px 32px 24px 28px}
+.grid > .card:nth-child(3){grid-column:span 5;--tilt:.55deg;margin-top:16px;border-radius:26px 22px 32px 22px}
+.grid > .card:nth-child(4){grid-column:span 7;--tilt:-.6deg;margin-top:-4px;border-radius:24px 28px 22px 32px}
+.grid > .card:nth-child(5){grid-column:span 6;--tilt:.45deg;margin-top:8px;border-radius:30px 22px 26px 24px}
+.grid > .card:nth-child(6){grid-column:span 6;--tilt:-.5deg;margin-top:-6px;border-radius:22px 26px 22px 30px}
+.grid > .card:nth-child(1)::before{content:"✿";color:#ffb3c6}
+.grid > .card:nth-child(2)::before{content:"✧";color:#87c6e6;font-size:16px}
+.grid > .card:nth-child(3)::before{content:"✿";color:#c9bff0}
+.grid > .card:nth-child(4)::before{content:"✧";color:#a8e0cd;font-size:16px}
+.grid > .card:nth-child(6)::before{content:"❀";color:#ffd79a}
+.grid > .card.feature{
+  grid-column:1/-1;--tilt:-.35deg;margin-top:10px;
+  border-radius:34px 26px 32px 26px;
+}
+.grid > .card.feature::before{content:""}
+@media (max-width:900px){
+  .grid > .card:nth-child(1),.grid > .card:nth-child(2),
+  .grid > .card:nth-child(3),.grid > .card:nth-child(4),
+  .grid > .card:nth-child(5),.grid > .card:nth-child(6){grid-column:span 6}
+}
+@media (max-width:720px){
+  .grid{grid-template-columns:1fr;gap:15px;padding-right:8px}
+  .grid::before,.grid::after{display:none}
+  .grid > .card{grid-column:auto!important;margin-top:0}
+  /* 宽度、左右偏移、圆角和内边距都错开，看着不整齐一点 */
+  .grid > .card:nth-child(1){width:100%;--tilt:-.6deg;border-radius:30px 20px 26px 22px}
+  .grid > .card:nth-child(2){width:91%;margin-left:auto;--tilt:.7deg;border-radius:20px 30px 22px 26px;padding:18px 18px 16px}
+  .grid > .card:nth-child(3){width:97%;--tilt:-.5deg;border-radius:26px 20px 32px 20px}
+  .grid > .card:nth-child(4){width:89%;margin-left:auto;--tilt:.6deg;border-radius:22px 26px 20px 30px;padding:18px 18px 16px}
+  .grid > .card:nth-child(5){width:100%;--tilt:-.45deg;border-radius:30px 22px 26px 22px}
+  .grid > .card:nth-child(6){width:93%;margin-left:auto;--tilt:.5deg;border-radius:20px 28px 22px 26px;padding:18px 18px 16px}
+  .grid > .card.feature{width:100%;--tilt:-.35deg;border-radius:28px 22px 28px 22px}
+  .grid > .card h3{font-size:18px}
+  .grid > .card .ico{width:46px;height:46px;font-size:20px;border-radius:14px;margin-bottom:12px}
+  .grid > .card p{font-size:13px}
+}
+
+.coming{
+  margin-top:18px;border:1px dashed #e4e2d8;border-radius:var(--r-md);
+  padding:18px 20px;background:rgba(255,255,255,.5);
+  display:flex;align-items:center;gap:12px;color:#a3b0b7;font-size:13px;
+}
+.coming .pillars{display:flex;gap:5px}
+.coming .pillars span{width:6px;height:6px;border-radius:50%;background:#e0ded4}
+
+/* ===== 内页通用 ===== */
+.back{
+  display:inline-flex;align-items:center;gap:7px;
+  border:none;background:transparent;color:var(--ink-soft);
+  font-size:14px;cursor:pointer;padding:8px 4px;margin-bottom:12px;font-family:inherit;
+  transition:color .2s, transform .2s;
+}
+.back:hover{color:var(--ink);transform:translateX(-3px)}
+.panel{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow);padding:26px;
+}
+.panel{position:relative}
+
+/* 彩蛋：角落那颗小星星 + 播放弹层 */
+.egg{
+  position:absolute;top:12px;right:14px;width:34px;height:34px;
+  display:flex;align-items:center;justify-content:center;
+  border:none;background:transparent;border-radius:50%;cursor:pointer;
+  font-size:14px;color:#c8d4cd;opacity:.4;line-height:1;
+  transition:opacity .3s, color .3s, transform .45s cubic-bezier(.3,1.6,.5,1), box-shadow .3s;
+}
+.egg:hover{opacity:1;color:#f2a9c0;transform:rotate(25deg) scale(1.15);box-shadow:0 0 0 7px rgba(255,209,224,.38)}
+.egg:active{transform:rotate(25deg) scale(1.02)}
+.egg-hint{
+  margin:18px 0 0;font-size:12px;color:#a8b3ad;line-height:1.8;text-align:center;
+  letter-spacing:.02em;
+}
+.egg-mask{
+  position:fixed;inset:0;z-index:90;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(42,52,48,.55);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  opacity:0;pointer-events:none;transition:opacity .28s ease;
+}
+.egg-mask.show{opacity:1;pointer-events:auto}
+.egg-box{
+  position:relative;width:min(860px,100%);
+  transform:translateY(14px) scale(.98);transition:transform .34s cubic-bezier(.3,1.4,.5,1);
+}
+.egg-mask.show .egg-box{transform:none}
+.egg-box video{
+  width:100%;display:block;border-radius:18px;background:#0e1211;
+  aspect-ratio:16/9;object-fit:contain;
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.65);
+  max-height:78vh;
+  pointer-events:none;user-select:none;-webkit-user-select:none;cursor:default;
+}
+.egg-mask,.egg-box video{-webkit-touch-callout:none}
+.egg-close{
+  position:absolute;top:-42px;right:0;width:34px;height:34px;
+  display:flex;align-items:center;justify-content:center;
+  border:none;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.92);color:#5a6b64;font-size:15px;line-height:1;
+  box-shadow:0 10px 22px -12px rgba(0,0,0,.6);
+  transition:transform .2s, background .2s;
+}
+.egg-close:hover{transform:scale(1.08);background:#fff}
+@media (max-width:520px){
+  .egg-close{top:-40px}
+  .egg-mask{padding:12px}
+}
+@media (max-width:520px){.panel{padding:20px;border-radius:22px}}
+.page-title{margin:0;font-size:22px;font-weight:500;letter-spacing:.06em}
+.page-sub{margin:6px 0 0;font-size:13px;color:var(--ink-soft)}
+
+/* ===== 整合包列表 ===== */
+.packs{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.pack{
+  display:flex;align-items:center;gap:14px;
+  padding:15px 16px;border-radius:18px;text-decoration:none;color:inherit;
+  background:#fbfcf9;border:1px solid #f0f1ea;
+  transition:transform .26s cubic-bezier(.25,1.4,.5,1), background .2s, border-color .2s, box-shadow .26s;
+}
+.pack:hover{background:#fffdf7;border-color:#e8e4d8;transform:translateY(-2px);box-shadow:0 14px 26px -20px rgba(88,120,135,.8)}
+.pack:active{transform:scale(.99)}
+.pack .pico{
+  width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:19px;
+  background:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9), 0 8px 16px -14px rgba(88,120,135,.9);
+}
+.pack .pinfo{flex:1;min-width:0}
+.pack .pname{display:block;font-size:15.5px;font-weight:500;letter-spacing:.03em;color:#3f525c}
+.pack .pmeta{display:block;font-size:12px;color:#a5b2b8;margin-top:3px;letter-spacing:.02em}
+.pack .parrow{flex:none;color:#b6c2c7;font-size:15px}
+
+/* ===== 主播简介 ===== */
+.about-top{display:flex;gap:20px;align-items:center}
+.avatar{
+  width:118px;height:118px;flex:none;border-radius:26px;overflow:hidden;
+  border:4px solid #fff;box-shadow:0 14px 28px -18px rgba(88,120,135,.9), 0 0 0 1px var(--line);
+  background:#eef4f6;
+}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.about-top h2{margin:0 0 4px;font-size:24px;font-weight:500;letter-spacing:.08em}
+.about-top .id{font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+.id-chip{
+  display:inline-flex;align-items:center;gap:6px;vertical-align:1px;
+  font-family:inherit;font-size:13px;letter-spacing:.04em;color:#4f6873;
+  background:#f7f9f7;border:1px solid #ebeee8;border-radius:999px;
+  padding:3px 11px;cursor:pointer;
+  transition:transform .22s cubic-bezier(.3,1.5,.5,1), background .2s, border-color .2s;
+}
+.id-chip:hover{background:#fffdf6;border-color:#e6e2d6}
+.id-chip:active{transform:scale(.95)}
+.id-chip .cp{font-size:10.5px;color:#a9b5ba;letter-spacing:.02em}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tag{
+  font-size:12px;padding:4px 11px;border-radius:999px;
+  background:#f6f8f6;border:1px solid #edf0ec;color:#7f949c;
+}
+.intro{margin:22px 0 0;color:#5d727c;font-size:14.5px;line-height:1.95}
+.intro p{margin:0 0 12px}
+.intro p:last-child{margin-bottom:0}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;
+  border-top:1px dashed #ecece3;padding-top:20px;
+}
+.stat span{display:block;font-size:11.5px;color:#a5b2b8;letter-spacing:.06em}
+.stat b{display:block;font-size:15px;font-weight:500;margin-top:3px;color:#5d727c}
+
+/* ===== 按钮 ===== */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  min-height:56px;margin-top:24px;
+  border:none;border-radius:18px;cursor:pointer;
+  font-family:inherit;font-size:15.5px;letter-spacing:.06em;color:#5a4550;
+  background:linear-gradient(135deg,#ffe0e6,#ffd0dc 60%,#ffdce6);
+  box-shadow:0 16px 30px -18px rgba(255,143,171,.95), inset 0 1px 0 rgba(255,255,255,.9);
+  text-decoration:none;
+  transition:transform .24s cubic-bezier(.3,1.5,.5,1), box-shadow .24s, filter .2s;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 22px 38px -18px rgba(255,143,171,1);filter:brightness(1.02)}
+.btn:active{transform:translateY(0) scale(.975)}
+.btn.mint{
+  color:#3f5f56;
+  background:linear-gradient(135deg,#dcf5ec,#c6eddd 60%,#d8f3e9);
+  box-shadow:0 16px 30px -18px rgba(127,207,181,.95), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.btn.ghost{
+  background:rgba(255,255,255,.9);color:#7f949c;
+  box-shadow:none;border:1px solid var(--line);min-height:48px;font-size:14px;
+}
+.btn.mint:hover{box-shadow:0 22px 38px -18px rgba(127,207,181,1)}
+.btn.lav{
+  color:#5c5580;
+  background:linear-gradient(135deg,#f2eefc,#e3ddf8 58%,#efeafc);
+  box-shadow:0 16px 30px -18px rgba(184,170,232,.95), inset 0 1px 0 rgba(255,255,255,.92);
+}
+.btn.lav:hover{box-shadow:0 22px 38px -18px rgba(184,170,232,1);filter:brightness(1.02)}
+
+/* ===== 下载页 ===== */
+.dl-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.dl-head .badge{
+  font-size:11px;letter-spacing:.1em;color:#4e7d6c;background:#e3f6ee;
+  border:1px solid #d3efe3;border-radius:999px;padding:3px 10px;
+}
+.dl-head h2{margin:0;font-size:23px;font-weight:500;letter-spacing:.06em;width:100%}
+.dl-head h2 small{display:block;font-size:13px;font-weight:400;color:var(--ink-soft);letter-spacing:.04em;margin-top:4px}
+.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.spec{background:#fbfcf9;border:1px solid #f0f1ea;border-radius:14px;padding:12px 12px}
+.spec span{display:block;font-size:11px;color:#a5b2b8;letter-spacing:.05em}
+.spec b{display:block;font-size:14px;font-weight:500;margin-top:2px;color:#5d727c;word-break:break-all}
+.file-row{
+  display:flex;align-items:center;gap:12px;margin-top:16px;
+  background:#fbfcf9;border:1px solid #f0f1ea;border-radius:14px;padding:12px 14px;
+  font-size:13px;color:#7f949c;
+}
+.file-row .fname{color:#48606b;word-break:break-all;flex:1;min-width:0}
+.hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:#aab6bb;flex:none}
+/* 服务器地址（可复制） */
+.ip-row{
+  display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;
+  background:#f4faf6;border:1px solid #dcefe4;border-radius:14px;padding:11px 14px;
+  font-size:13px;color:#7f949c;
+}
+.ip-row .iplabel{flex:none;letter-spacing:.04em}
+.ip-copy{
+  display:inline-flex;align-items:center;gap:7px;max-width:100%;
+  appearance:none;border:none;background:transparent;padding:2px 0;cursor:pointer;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;letter-spacing:.02em;
+  color:#3f5f56;border-bottom:1px dashed rgba(92,150,126,.6);
+  transition:color .2s,opacity .2s,border-color .2s;
+  word-break:break-all;text-align:left;
+}
+.ip-copy:hover{opacity:.78}
+.ip-copy:active{opacity:.6}
+.ip-copy i{font-style:normal;font-size:10.5px;opacity:.6;flex:none}
+.ip-copy.copied{border-bottom-color:transparent;color:#4c9c7c}
+.steps-title{
+  margin:28px 0 14px;font-size:14px;font-weight:500;color:#6b7f88;
+  letter-spacing:.06em;display:flex;align-items:center;gap:8px;
+}
+.steps-title::before{
+  content:"";width:4px;height:14px;border-radius:2px;
+  background:linear-gradient(180deg,#bfe9da,#d6cff2);
+}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{
+  position:relative;counter-increment:s;
+  padding:0 0 0 42px;margin-bottom:14px;font-size:14px;color:#5d727c;line-height:1.8;
+}
+.steps li::before{
+  content:counter(s);position:absolute;left:0;top:1px;
+  width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+  background:#eef7f3;color:#6ea994;font-size:12.5px;font-weight:500;
+}
+.steps li b{font-weight:500;color:#3f525c}
+.note{
+  margin-top:20px;font-size:12.5px;color:#a3b0b7;line-height:1.8;
+  background:#fdfaf3;border:1px solid #f6efdd;border-radius:14px;padding:12px 14px;
+}
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,24px);
+  background:#465b65;color:#fff;font-size:13px;letter-spacing:.04em;
+  padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:opacity .3s, transform .35s cubic-bezier(.25,1.4,.5,1);z-index:99;
+  box-shadow:0 16px 30px -16px rgba(70,91,101,.9);
+  max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+footer{
+  text-align:center;font-size:12px;color:#b3bec3;letter-spacing:.08em;
+  padding:0 20px 40px;
+}
+footer .heart{color:#ffb3c6}
+
+/* ===== 会员列表 ===== */
+.tabs{
+  display:flex;gap:6px;margin-top:22px;padding:5px;
+  background:#f6f8f6;border:1px solid #eef0ec;border-radius:16px;
+}
+.tab{
+  flex:1;appearance:none;border:none;background:transparent;cursor:pointer;
+  font-family:inherit;font-size:13.5px;letter-spacing:.04em;color:#8a9aa2;
+  padding:10px 6px;border-radius:12px;
+  transition:background .22s, color .22s, box-shadow .22s, transform .22s;
+}
+.tab:hover{color:#5d727c}
+.tab:active{transform:scale(.98)}
+.tab.active{
+  background:#fff;color:#3f525c;font-weight:500;
+  box-shadow:0 8px 18px -14px rgba(88,120,135,.9), inset 0 0 0 1px rgba(236,235,228,.9);
+}
+.fans{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.fan-row{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 14px;border-radius:14px;
+  background:#fbfcf9;border:1px solid #f0f1ea;
+}
+.frank{
+  width:26px;height:26px;flex:none;border-radius:9px;display:grid;place-items:center;
+  font-size:12px;font-weight:500;color:#8fa0a8;background:#eef2f3;
+}
+.fan-row.top1 .frank{color:#a9781f;background:#fdf0d5}
+.fan-row.top2 .frank{color:#7d8790;background:#eef1f4}
+.fan-row.top3 .frank{color:#a57a55;background:#fbeee2}
+.fan-name{flex:1;min-width:0;font-size:14.5px;color:#41555f;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fan-val{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#8ea0a8;letter-spacing:.02em;padding:4px 10px;border-radius:999px;background:#f2f6f1;border:1px solid #e9efe4}
+.fan-val em{font-style:normal;font-size:11px;color:#a6b4ad}
+.fan-val b{color:#5d727c;font-weight:600;font-size:13.5px}
+.fans-head{display:flex;align-items:center;gap:12px;padding:0 15px;margin-bottom:-6px;font-size:11.5px;color:#aab7b4;letter-spacing:.08em}
+.fans-head .fh-rank{width:26px;flex:none;text-align:center}
+.fans-head .fh-name{flex:1;min-width:0}
+.fans-head .fh-val{flex:none}
+.fans-empty{
+  margin-top:16px;padding:34px 20px;text-align:center;
+  border:1px dashed #e6e4da;border-radius:16px;background:rgba(255,255,255,.6);
+  color:#a9b5bb;font-size:13.5px;line-height:1.9;
+}
+.fans-note{
+  margin:20px 0 0;padding-top:15px;
+  border-top:1px dashed #e9ece7;
+  font-size:12px;color:#9aa8a3;line-height:1.9;text-align:center;
+}
+.fans-note b{color:#6f8d84;font-weight:600;letter-spacing:.03em;font-size:12.5px}
+.fans-note .qq-copy{cursor:pointer;border-bottom:1px dashed currentColor;padding-bottom:1px;transition:color .2s,opacity .2s}
+.fans-note .qq-copy:hover{opacity:.78}
+.fans-note .qq-copy:active{opacity:.6}
+
+/* ===== 游戏回忆 ===== */
+.mem-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-top:18px;align-items:stretch}
+.mem-grid .card{display:flex;flex-direction:column;height:100%}
+.mem-grid .card .go{margin-top:auto;padding-top:16px}
+.mem-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
+.mem-strip img{width:100%;height:78px;object-fit:cover;display:block;border-radius:10px;background:#f1f4f0}
+.mem-strip.two{grid-template-columns:repeat(2,1fr)}
+.mem-strip.two img{height:96px}
+.mem-soon{
+  margin-top:16px;border:1px dashed #e9dfe4;border-radius:12px;
+  padding:26px 12px;text-align:center;font-size:12.5px;color:#b6aab1;
+  background:repeating-linear-gradient(135deg,#fdfafb,#fdfafb 8px,#fbf6f8 8px,#fbf6f8 16px);
+}
+.mem-opt-count{
+  position:absolute;top:18px;right:18px;z-index:1;
+  font-size:11.5px;color:#7f96a6;background:#f3f7fa;border:1px solid #e7eef4;
+  border-radius:999px;padding:3px 10px;letter-spacing:.04em;
+}
+.album{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:138px;grid-auto-flow:dense;gap:10px;margin-top:18px}
+.shot{
+  margin:0;position:relative;overflow:hidden;border-radius:14px;
+  border:1px solid #edeff0;background:#f4f6f3;cursor:zoom-in;
+}
+.shot.big{grid-column:span 2;grid-row:span 2}
+.shot img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .6s cubic-bezier(.2,.8,.2,1), filter .3s;
+}
+.shot:hover img{transform:scale(1.05);filter:brightness(1.03)}
+.shot:active{transform:scale(.995)}
+.album-empty{margin-top:18px}
+.album-note{
+  margin:26px auto 0;padding:26px 28px;border-radius:20px;text-align:center;
+  max-width:690px;
+  background:linear-gradient(135deg,#eefaf4 0%,#f3f7fd 48%,#fdf0f5 100%);
+  border:1px solid #e6f0ea;
+  box-shadow:0 20px 36px -30px rgba(88,120,135,.95);
+  font-size:17px;line-height:2.15;letter-spacing:.04em;color:#456069;font-weight:500;
+}
+.album-note .n-ico{display:block;font-size:20px;margin-bottom:6px}
+.album-note em{font-style:normal;color:#4f9d84;font-weight:700;padding:0 2px}
+.album-note b{font-weight:700;color:#c9738f}
+.lightbox{
+  position:fixed;inset:0;z-index:90;display:none;
+  align-items:center;justify-content:center;padding:24px;
+  background:rgba(34,42,40,.86);backdrop-filter:blur(8px);
+}
+.lightbox.on{display:flex;animation:lbIn .25s ease both}
+@keyframes lbIn{from{opacity:0}to{opacity:1}}
+.lightbox img{
+  max-width:min(1180px,94vw);max-height:86vh;border-radius:14px;
+  box-shadow:0 40px 70px -30px rgba(0,0,0,.6);cursor:zoom-out;
+}
+.lightbox .lb-x{
+  position:absolute;top:16px;right:18px;width:40px;height:40px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;
+  font-size:16px;cursor:pointer;display:grid;place-items:center;transition:.2s;
+}
+.lightbox .lb-x:hover{background:rgba(255,255,255,.24)}
+.lightbox .lb-nav{
+  position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;
+  font-size:18px;cursor:pointer;display:grid;place-items:center;transition:.2s;
+}
+.lightbox .lb-nav:hover{background:rgba(255,255,255,.24)}
+.lightbox .lb-prev{left:14px}
+.lightbox .lb-next{right:14px}
+@media (max-width:760px){
+  .mem-grid{grid-template-columns:1fr}
+  .mem-strip img{height:64px}
+  .album{grid-template-columns:repeat(2,1fr);grid-auto-rows:108px;gap:8px}
+  .shot.big{grid-column:span 2;grid-row:span 2}
+  .lightbox{padding:12px}
+  .lightbox .lb-nav{display:none}
+}
+.fans-note .qq-copy i{font-style:normal;font-size:10.5px;opacity:.62;margin-left:3px}
+.fans-note .qq-copy.copied{border-bottom-color:transparent;color:#5f9b86}
+.fans-empty .em{display:block;font-size:22px;margin-bottom:6px;opacity:.7}
+.favatar{
+  width:46px;height:46px;flex:none;border-radius:15px;object-fit:cover;display:block;background:#f7f8f5;
+  border:2px solid #fff;
+  box-shadow:0 8px 18px -14px rgba(88,120,135,.95), 0 0 0 1px var(--line);
+}
+.fan-row.contrib{align-items:flex-start;gap:13px;padding:14px}
+.fmain{flex:1;min-width:0}
+.fline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ftoggle{
+  display:inline-flex;align-items:center;gap:5px;max-width:100%;
+  font-family:inherit;font-size:11.5px;letter-spacing:.02em;color:#7f949c;
+  background:#f2f6f4;border:1px solid #e6ece8;border-radius:999px;
+  padding:3px 9px;cursor:pointer;
+  transition:background .2s, color .2s, transform .2s;
+}
+.ftoggle:hover{background:#eaf4ef;color:#57756a}
+.ftoggle:active{transform:scale(.97)}
+.ftoggle .caret{width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4.5px solid currentColor;transition:transform .28s}
+
+.frow{display:block}
+.fsum{display:flex;align-items:center;list-style:none;cursor:pointer;outline:none}
+.fsum::-webkit-details-marker{display:none}
+.fsum .favatar{margin-right:13px}
+.fsum .ftoggle{margin-left:9px}
+.frow .fintro{padding:9px 2px 0 59px}
+.frow[open] .ftoggle{background:#eaf4ef;color:#57756a}
+.frow[open] .ftoggle .caret{transform:rotate(180deg)}
+.fintro p{margin:0;font-size:13px;color:#8a9aa2;line-height:1.9}
+.fintro b{color:#6f8d84;font-weight:600}
+
+/* ===== 响应式 ===== */
+@media (max-width:860px){
+  .grid.three{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  main{padding:20px 0 56px}
+  .grid,.grid.three{grid-template-columns:1fr;gap:14px}
+  .card{padding:20px 18px;border-radius:22px}
+  .card .ico{width:46px;height:46px;font-size:20px;border-radius:14px;margin-bottom:12px}
+  .hero{padding:14px 0 24px}
+  .specs{grid-template-columns:1fr 1fr}
+  .about-top{gap:14px}
+  .avatar{width:92px;height:92px;border-radius:20px}
+  .about-top h2{font-size:20px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats .stat:last-child{display:none}
+  .bar{height:58px}
+  .brand .txt i{display:none}
+  .file-row{flex-wrap:wrap;gap:6px}
+  .hash{flex-basis:100%}
+  .page-title{font-size:19px}
+}
+@media (max-width:380px){
+  h1{letter-spacing:.1em}
+}
+
+/* ===== 真爱粉测试 ===== */
+.grid .card.feature{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:20px 22px}
+.grid .card.feature .ico{margin-bottom:0}
+.grid .card.feature h3{margin:0 0 4px}
+.grid .card.feature .go{margin-top:0;justify-self:end;white-space:nowrap}
+.grid .card.feature::after{width:190px;height:190px;right:-40px;top:-70px}
+@media (max-width:720px){
+  .grid .card.feature{grid-template-columns:auto 1fr;gap:14px;padding:18px}
+  .grid .card.feature .go{display:none}
+}
+.qz-form{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.qz-field{display:flex;flex-direction:column;gap:6px}
+.qz-field label{font-size:11.5px;color:#a0adae;letter-spacing:.1em}
+.qz-input{
+  font-family:inherit;font-size:15px;color:#3f525c;letter-spacing:.03em;
+  padding:13px 16px;border-radius:14px;border:1px solid #e9ece7;background:#fbfcf9;
+  transition:border-color .2s, background .2s, box-shadow .2s;
+}
+.qz-input::placeholder{color:#bcc7c4}
+.qz-input:focus{outline:none;border-color:#a8e0cd;background:#fff;box-shadow:0 0 0 4px rgba(168,224,205,.22)}
+.qz-input.err{border-color:#ffb3c6;box-shadow:0 0 0 4px rgba(255,179,198,.3)}
+.qz-tip-line{margin:14px 0 0;font-size:12px;color:#a8b3ad;line-height:1.85;text-align:center;letter-spacing:.02em}
+.qz-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#9daaa7;letter-spacing:.06em}
+.qz-who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.qz-progress{height:6px;border-radius:999px;background:#eef2ef;overflow:hidden;margin-top:10px}
+.qz-progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#a8e0cd,#ffb3c6);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.qz-q{margin-top:24px}
+.qz-qno{font-size:10.5px;letter-spacing:.24em;color:#b6c1bd}
+.qz-qt{margin:8px 0 0;font-size:20px;font-weight:500;line-height:1.75;letter-spacing:.03em}
+.qz-tip{
+  display:inline-block;margin-top:12px;padding:7px 12px;border-radius:11px;
+  font-size:12px;color:#b9779a;background:#fdf3f6;border:1px solid #fbe6ee;letter-spacing:.02em;
+}
+.qz-opts{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.qz-opt{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:14px 16px;border-radius:16px;border:1px solid #eceee9;background:#fbfcf9;
+  cursor:pointer;font-family:inherit;font-size:15px;color:#41555f;text-align:left;letter-spacing:.03em;
+  transition:transform .22s cubic-bezier(.25,1.4,.5,1), background .2s, border-color .2s, box-shadow .2s;
+}
+.qz-opt:hover{background:#fffdf7;border-color:#e2e8e1;transform:translateY(-1px)}
+.qz-opt:active{transform:scale(.99)}
+.qz-opt .mark{
+  width:22px;height:22px;flex:none;border-radius:50%;border:1.5px solid #dfe4de;background:#fff;
+  display:grid;place-items:center;font-size:11px;color:#fff;line-height:1;
+  transition:background .2s, border-color .2s, transform .2s;
+}
+.qz-opt.multi .mark{border-radius:7px}
+.qz-opt.sel{background:#f1fbf6;border-color:#a8e0cd;box-shadow:0 12px 22px -18px rgba(127,207,181,.95)}
+.qz-opt.sel .mark{background:#7fcfb5;border-color:#7fcfb5;transform:scale(1.04)}
+.qz-load{text-align:center;padding:34px 6px 24px}
+.qz-ring{
+  width:74px;height:74px;margin:0 auto;border-radius:50%;
+  border:3px solid #eef2ef;border-top-color:#a8e0cd;border-right-color:#ffb3c6;
+  animation:qzSpin .95s linear infinite;
+}
+@keyframes qzSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.qz-ring{animation:none}}
+.qz-load h3{margin:20px 0 0;font-size:17px;font-weight:500;letter-spacing:.06em}
+.qz-scan{margin:9px 0 0;font-size:12.5px;color:#a3b0b7;min-height:22px;letter-spacing:.03em}
+.qz-loadbar{margin:20px auto 0;width:min(320px,100%);height:6px;border-radius:999px;background:#eef2ef;overflow:hidden}
+.qz-loadbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#a8e0cd,#ffb3c6);transition:width .4s linear}
+.qz-result{text-align:center;padding:6px 0 0;animation:qzIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes qzIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.qz-badge{
+  display:inline-flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.14em;
+  padding:6px 15px;border-radius:999px;color:#b2738d;background:#fdeef3;border:1px solid #fbdde7;
+}
+.qz-tier{font-family:"Noto Serif SC",serif;font-size:36px;font-weight:700;letter-spacing:.14em;margin-top:14px;color:#3f525c}
+.qz-result.t1 .qz-tier{background:linear-gradient(96deg,#c9738f,#e0a0a6 50%,#c9a9b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.qz-result.t2 .qz-tier{color:#5a9a84}
+.qz-result.t3 .qz-tier{color:#8a9aa2}
+.qz-score{margin:8px 0 0;font-size:13px;color:#a3b0b7;letter-spacing:.06em}
+.qz-words{max-width:580px;margin:22px auto 0;display:flex;flex-direction:column;gap:10px;text-align:left}
+.qz-words p{
+  margin:0;padding:13px 16px;border-radius:15px;font-size:14px;line-height:1.9;
+  color:#5d727c;background:#fbfcf9;border:1px solid #f0f1ea;letter-spacing:.02em;
+}
+.qz-words p b{color:#c9738f;font-weight:600}
+.qz-rank-line{margin:20px 0 0;font-size:13px;color:#93a2a5;letter-spacing:.04em}
+.qz-rank-line b{color:#c9738f;font-size:17px;font-weight:700;padding:0 4px}
+.qz-board{margin-top:32px;padding-top:22px;padding-bottom:76px;border-top:1px dashed #e9ece7}
+.qz-board-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qz-board-head h3{margin:0;font-size:15px;font-weight:500;letter-spacing:.08em}
+.qz-src{display:inline-block;margin-left:9px;font-size:10.5px;font-weight:400;letter-spacing:.03em;color:#a3b0b2;background:#f5f8f5;border:1px solid #edf0ec;border-radius:999px;padding:2px 8px;vertical-align:2px}
+.qz-refresh{
+  font-family:inherit;font-size:12px;letter-spacing:.04em;color:#8a9aa2;
+  background:#f6f8f6;border:1px solid #eef0ec;border-radius:999px;padding:5px 12px;cursor:pointer;
+  transition:background .2s, color .2s, transform .2s;
+}
+.qz-refresh:hover{background:#eefaf4;color:#5a8f7d}
+.qz-refresh:active{transform:scale(.96)}
+.qz-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.qz-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:#fbfcf9;border:1px solid #f0f1ea}
+.qz-row.me{background:#f2fbf6;border-color:#cfeade}
+.qz-num{
+  width:26px;height:26px;flex:none;border-radius:9px;display:grid;place-items:center;
+  font-size:12px;font-weight:500;color:#8fa0a8;background:#eef2f3;
+}
+.qz-row.n1 .qz-num{color:#a9781f;background:#fdf0d5}
+.qz-row.n2 .qz-num{color:#7d8790;background:#eef1f4}
+.qz-row.n3 .qz-num{color:#a57a55;background:#fbeee2}
+.qz-name{flex:1;min-width:0;font-size:14px;color:#41555f;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qz-name small{display:block;font-size:11px;color:#adb9b6;letter-spacing:.02em;margin-top:1px}
+.qz-tag{flex:none;font-size:11.5px;padding:4px 10px;border-radius:999px;letter-spacing:.04em;white-space:nowrap}
+.qz-tag.t1{color:#a8607a;background:#fdeef3;border:1px solid #fbdde7}
+.qz-tag.t2{color:#5a8f7d;background:#eefaf4;border:1px solid #dcf0e7}
+.qz-tag.t3{color:#8e9aa2;background:#f4f6f6;border:1px solid #e9edec}
+.qz-empty{
+  margin-top:14px;padding:28px 18px;text-align:center;font-size:13px;color:#a9b5bb;
+  border:1px dashed #e6e4da;border-radius:16px;background:rgba(255,255,255,.6);
+}
+@media (max-width:720px){
+  .qz-qt{font-size:17.5px}
+  .qz-tier{font-size:30px}
+}
+/* ===== 首页通知 ===== */
+img.img-fail{background:linear-gradient(120deg,#f2f7f4,#fdf4f7);min-height:60px;}.notice{margin:16px 0 0;display:flex;flex-direction:column;gap:8px}
+.nt{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:15px;
+  border:1px solid #e7f2ea;background:linear-gradient(120deg,#f3fbf6,#fdf6f8);
+  box-shadow:0 2px 8px rgba(88,110,104,.04);
+}
+.nt.host{border-color:#f6e6ee;background:linear-gradient(120deg,#fdf5f8,#f7fbf9)}
+.nt>i{
+  flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-style:normal;background:#e9f7ef;
+}
+.nt.host>i{background:#fdeef3}
+.nt-body{flex:1;min-width:0;line-height:1.65}
+.nt-body b{
+  display:inline-block;margin-right:7px;font-size:10px;font-weight:600;letter-spacing:.08em;color:#5f9b84;
+  background:#eaf7f0;border-radius:999px;padding:2px 8px;vertical-align:1px;
+}
+.nt.host .nt-body b{color:#c9738f;background:#fdeef3}
+.nt-body span{font-size:12.5px;color:#45534f;word-break:break-word}
+.nt>u{flex:0 0 auto;font-style:normal;font-size:10px;color:#b3bfbc;margin-top:3px}
+@media (max-width:640px){.nt{padding:10px 12px}.nt-body span{font-size:12px}}
+
+/* 测试页的「抖音名字 / 抖音号」 */
+.qz-form{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.qz-av-row{display:flex;align-items:center;gap:11px;margin-bottom:2px}
+.qz-av-pick{
+  flex:0 0 auto;width:48px;height:48px;border-radius:50%;overflow:hidden;padding:0;cursor:pointer;
+  display:grid;place-items:center;background:#fbfdfa;border:1px dashed #cfe4d8;color:#a3bcb1;font-size:18px;
+  transition:border-color .16s ease,background .16s ease;
+}
+.qz-av-pick:hover{border-color:#a8d8c0;background:#f2faf5}
+.qz-av-pick span{line-height:1}
+.qz-av-pick img{width:100%;height:100%;object-fit:cover;display:block}
+.qz-av-txt{flex:1;min-width:0;line-height:1.45}
+.qz-av-txt b{display:block;font-size:12.5px;font-weight:600;color:#3f4c4a;letter-spacing:.02em}
+.qz-av-txt i{display:block;font-style:normal;font-size:10.5px;color:#aab6b5;margin-top:2px}
+.qz-av-clr{
+  flex:0 0 auto;font-family:inherit;font-size:11px;color:#9fb0ad;background:#fff;cursor:pointer;
+  border:1px solid #eef2ec;border-radius:999px;padding:5px 10px;
+}
+.qz-av-clr:hover{color:#c9738f;border-color:#f2dde5}
+.qz-fld{display:flex;flex-direction:column;gap:6px}
+.qz-fld span{font-size:11.5px;color:#93a3a1;letter-spacing:.06em}
+.qz-fld input{
+  width:100%;font-family:inherit;font-size:14px;color:#33403e;background:#fbfdfa;
+  border:1px solid #eef2ec;border-radius:12px;padding:11px 13px;outline:none;transition:border-color .16s ease,background .16s ease;
+}
+.qz-fld input:focus{border-color:#a8d8c0;background:#fff}
+.qz-form-tip{margin:0;font-size:11px;line-height:1.6;color:#a9b5b1;letter-spacing:.02em}
+.qz-form-tip.err{color:#d2768f}
+.qz-av{
+  flex:0 0 auto;width:26px;height:26px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:linear-gradient(135deg,#eef5f0,#e3f0e9);color:#6f8c81;font-size:11px;font-weight:600;margin-right:2px;
+}
+.qz-av img{width:100%;height:100%;object-fit:cover;display:block}
+
+.qz-mine-anchor{height:0;overflow:hidden}
+/* 我的排名（榜单下面那条，滚出视野时浮到底部） */
+.qz-mine{
+  display:flex;align-items:center;gap:9px;
+  width:max-content;max-width:100%;margin:16px 0 0 auto;padding:9px 14px 9px 10px;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
+  border:1px solid #cfeade;border-radius:16px;
+  box-shadow:0 10px 22px rgba(88,110,104,.10);
+  transition:box-shadow .25s, background .25s;
+}
+.qz-mine.float{
+  position:fixed;right:22px;bottom:20px;z-index:60;margin:0;
+  box-shadow:0 14px 32px rgba(88,110,104,.22);
+}
+@media(max-width:640px){
+  .qz-mine{width:100%;margin:14px 0 0}
+  .qz-mine.float{width:auto;max-width:calc(100vw - 28px);right:14px;bottom:14px}
+}
+.qz-mine-tag{
+  flex:0 0 auto;font-size:10px;letter-spacing:.08em;color:#5f9b84;
+  background:#eaf8f1;border:1px solid #d8efe4;border-radius:999px;padding:3px 8px;
+}
+.qz-mine-txt{flex:0 1 auto;min-width:0;max-width:150px}
+.qz-mine-txt b{display:block;font-size:13px;font-weight:600;color:#33403e;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qz-mine-txt i{display:block;font-style:normal;font-size:10.5px;color:#a6b3b2;margin-top:2px}
+.qz-mine-rank{flex:0 0 auto;font-size:11.5px;color:#93a2a2;letter-spacing:.04em}
+.qz-mine-rank b{font-size:17px;font-weight:700;color:#c9738f;padding:0 2px}
+
+/* ===== 手机 / 平板适配补强（不改电脑版外观） ===== */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+img,video,canvas{max-width:100%}
+/* 长单词、链接不许把页面撑宽 */
+.page-sub,.fintro p,.mtxt{overflow-wrap:anywhere;word-break:break-word}
+
+@media (max-width:760px){
+  /* 手机输入框 16px，避免 iOS 点一下就自动放大整页 */
+  input,textarea,select{font-size:16px}
+  /* 顶栏更紧凑，图标按钮手指好点 */
+  .bar{height:56px;gap:8px}
+  .icon-btn{width:38px;height:38px;border-radius:12px;font-size:16px}
+  .brand b{font-size:15px}
+  /* 底部留一点余量，最后一屏内容不被浏览器栏盖住 */
+  main{padding-bottom:32px}
+  /* 表格、代码、图集横向滑动，不挤破布局 */
+  .table-wrap,.ph,.gallery,.file-row{overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+
+@media (max-width:520px){
+  .hero h1{letter-spacing:.04em}
+  .card{padding:18px 15px}
+  .stats .stat{padding:12px}
+}
+
+@media (max-width:380px){
+  .bar{gap:6px}
+  .icon-btn{width:36px;height:36px;font-size:15px}
+  .brand b{font-size:14px}
+}
+</style>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eafbf3%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23bde8d6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2246%22%20font-family%3D%22PingFang%20SC%2CMicrosoft%20YaHei%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22700%22%20fill%3D%22%233e6156%22%20text-anchor%3D%22middle%22%3E%E5%AF%8C%3C%2Ftext%3E%3C%2Fsvg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eafbf3%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23bde8d6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2246%22%20font-family%3D%22PingFang%20SC%2CMicrosoft%20YaHei%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22700%22%20fill%3D%22%233e6156%22%20text-anchor%3D%22middle%22%3E%E5%AF%8C%3C%2Ftext%3E%3C%2Fsvg%3E">
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+
+<header>
+  <div class="shell bar">
+    <a class="brand" href="#/" data-nav>
+      <span class="mark">富</span>
+      <span class="txt">
+        <b>富贵的Minecraft小站</b><br><i>FUGUI'S MINECRAFT</i>
+      </span>
+    </a>
+    <div class="spacer"></div>
+    <button class="icon-btn on" id="soundBtn" aria-label="开关音效" title="开关音效">🔔</button>
+  </div>
+</header>
+
+  <!-- ===== 视图：首页 ===== -->
+  <section class="view active" id="view-home">
+    <div class="shell">
+      <div class="notice" id="homeNotice" style="display:none"></div>
+      <div class="hero">
+        <span class="pill"><i class="dot"></i>富贵的 Minecraft 官方小站 · 已开张</span>
+        <h1><span class="l1">富贵的</span><span class="l2">Minecraft 小站</span></h1>
+        <p class="tagline">风从南边来，路过北边的巷子，<em>顺便把你的方块世界装好</em></p>
+      </div>
+
+      <div class="grid">
+        <a class="card" href="#/about" data-nav style="--halo:#fdeef3">
+          <span class="ico">🌸</span>
+          <h3>主播简介</h3>
+          <p>关于我，关于这个服务器，还有抖音主页的入口</p>
+          <span class="go">点开看看 <i>→</i></span>
+        </a>
+
+        <a class="card" href="#/download/server" data-nav style="--halo:#e9f7f1">
+          <span class="ico">📦</span>
+          <h3>服务器整合包下载</h3>
+          <p>南风北巷 1.20.1 · Fabric · 服务器整合包</p>
+          <span class="go">去下载 <i>→</i></span>
+        </a>
+
+        <a class="card" href="#/packs" data-nav style="--halo:#efeafc">
+          <span class="ico">🎁</span>
+          <h3>直播同款整合包下载</h3>
+          <p>富贵在发呆 / 养老包 / 直播同款，多个包都在这里</p>
+          <span class="go">去下载 <i>→</i></span>
+        </a>
+
+        <a class="card" href="#/shaders" data-nav style="--halo:#eef4fd">
+          <span class="ico">🌅</span>
+          <h3>直播同款光影下载</h3>
+          <p>Kappa / Photon / 体积云等，都是我在用的那几个</p>
+          <span class="go">去下载 <i>→</i></span>
+        </a>
+
+        <a class="card" href="#/memory" data-nav style="--halo:#eaf4fb">
+          <span class="thumb"><img id="memThumbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="最新一张合影" decoding="async" /></span>
+          <span class="ico">📸</span>
+          <h3>游戏回忆</h3>
+          <p>服务器里的合影，还有一些舍不得删的截图</p>
+          <span class="go">翻一翻 <i>→</i></span>
+        </a>
+
+        <a class="card" href="#/fans" data-nav style="--halo:#fdf3e4">
+          <span class="ico">💛</span>
+          <h3>会员列表</h3>
+          <p>会员等级排名和贡献榜，名单慢慢往上补</p>
+          <span class="go">去看看 <i>→</i></span>
+        </a>
+
+        <a class="card feature" href="#/quiz" data-nav style="--halo:#fdeef4">
+          <span class="ico">💗</span>
+          <div>
+            <h3>真爱粉测试</h3>
+            <p>几道小题，看看你到底有多懂富贵 · 答完进排名榜</p>
+          </div>
+          <span class="go">去测一测 <i>→</i></span>
+        </a>
+      </div>
+
+      <div class="coming">
+        <span class="pillars"><span></span><span></span><span></span></span>
+        <span>更多小功能和新整合包还在路上，先随便逛逛吧</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：主播简介 ===== -->
+  <section class="view" id="view-about">
+    <div class="shell">
+      <button class="back" data-back>← 回到首页</button>
+
+      <div class="panel">
+        <button class="egg" id="egg" type="button" aria-label="小彩蛋" title="？">✦</button>
+        <div class="about-top">
+          <div class="avatar"><img src="data:image/webp;base64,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" alt="主播头像" /></div>
+          <div>
+            <h2>富贵</h2>
+            <div class="id">抖音号 · <button class="id-chip" id="copyId" type="button" title="点击复制抖音号">Lucky_fugui<span class="cp">复制 ⧉</span></button></div>
+            <div class="tags">
+              <span class="tag">我的世界</span>
+              <span class="tag">服务器日常</span>
+              <span class="tag">整合包</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="intro">
+          <p>你好呀，我是富贵。一个喜欢在《我的世界》里慢慢盖房子、慢慢生活的普通玩家。</p>
+          <p>「南风北巷」是我自己的小服务器，里面有一群愿意一起挖矿、一起迷路的朋友。抖音上会随手记录一些服务器的日常，还有整合包的更新。</p>
+          <p>如果你也想进来坐坐，主页的视频里能找到进来的方式。风是暖的，位置给你留着。</p>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span>内容方向</span><b>MC 建造 / 助眠 / 服务器</b></div>
+          <div class="stat"><span>更新节奏</span><b>不定期掉落</b></div>
+          <div class="stat"><span>最近在忙</span><b>盖小屋</b></div>
+        </div>
+
+        <a class="btn" href="https://v.douyin.com/VQdClNhq3Tw/" target="_blank" rel="noopener noreferrer" data-tap>
+          🎵 打开抖音主页
+        </a>
+
+        <p class="egg-hint">这一页里藏了个小彩蛋，找到那颗 ✦ 点一下，会有东西跳出来</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：整合包列表 ===== -->
+  <section class="view" id="view-packs">
+    <div class="shell">
+      <button class="back" data-back>← 回到首页</button>
+
+      <div class="panel">
+        <h2 class="page-title">直播同款整合包</h2>
+        <p class="page-sub">选择一个点进去下载，里面有文件信息、安装教程</p>
+
+        <div class="packs" id="packList"></div>
+
+        <div class="note">
+          这几个包的运行环境都是 <b>Minecraft 1.20.1 · Fabric</b>，下载后在电脑上用 PCL2 导入就行。以后新做的包会继续加到这个列表里。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：光影列表 ===== -->
+  <section class="view" id="view-shaders">
+    <div class="shell">
+      <button class="back" data-back>← 回到首页</button>
+
+      <div class="panel">
+        <h2 class="page-title">直播同款光影</h2>
+        <p class="page-sub">选择一个点进去下载，里面有文件信息、安装教程</p>
+
+        <div class="packs" id="shaderList"></div>
+
+        <div class="note">
+          这些光影都是<b>搬运过来的</b>，方便大家直接拿来用；想下载原版，请去找原创作者。以后新加的光影会继续放进这个列表。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：光影下载 ===== -->
+  <section class="view" id="view-shader">
+    <div class="shell">
+      <button class="back" data-back>← 返回</button>
+      <div class="panel" id="shaderPanel"></div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：会员列表 ===== -->
+  <section class="view" id="view-fans">
+    <div class="shell">
+      <button class="back" data-back>← 回到首页</button>
+
+      <div class="panel">
+        <h2 class="page-title">会员列表</h2>
+        <p class="page-sub">陪得久的、出力多的，都在这里记着</p>
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" type="button" data-tab="level" data-tap>会员等级排名</button>
+          <button class="tab" type="button" data-tab="point" data-tap>会员贡献列表</button>
+        </div>
+
+        <div class="fans" id="fansList"></div>
+
+        <p class="fans-note">想上这两个列表？联系一调鱼仔 QQ：<b class="qq-copy" role="button" tabindex="0" title="点击复制">2145391474<i>⧉</i></b></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：整合包下载 ===== -->
+  <section class="view" id="view-download">
+    <div class="shell">
+      <button class="back" data-back>← 返回</button>
+      <div class="panel" id="packPanel"></div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：游戏回忆 ===== -->
+  <section class="view" id="view-memory">
+    <div class="shell">
+      <button class="back" data-back>← 回到首页</button>
+
+      <div class="panel">
+        <h2 class="page-title">游戏回忆</h2>
+        <p class="page-sub">服务器里那些没舍得删的瞬间</p>
+
+        <div class="mem-grid">
+          <a class="card" href="#/album" data-nav style="--halo:#eaf4fb">
+            <span class="mem-opt-count" id="albumCount">合影</span>
+            <span class="ico">📷</span>
+            <h3>合影</h3>
+            <p>大家一起站在镜头前的那几张，人来人往都留在这儿了</p>
+            <div class="mem-strip" id="memStrip"></div>
+            <span class="go">看全部合影 <i>→</i></span>
+          </a>
+
+          <a class="card" href="#/self" data-nav style="--halo:#fdeef3">
+            <span class="mem-opt-count" id="selfCount">美照</span>
+            <span class="ico">🌸</span>
+            <h3>富贵的个人美照</h3>
+            <p>只拍我一个人的那种，慢慢攒</p>
+            <div class="mem-strip two" id="selfStrip"></div>
+            <span class="go">看全部 <i>→</i></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：合影相册 ===== -->
+  <section class="view" id="view-album">
+    <div class="shell">
+      <button class="back" data-back>← 回到回忆</button>
+      <div class="panel">
+        <h2 class="page-title">合影</h2>
+        <p class="page-sub" id="albumSub">点一张可以放大看，左右翻也行</p>
+        <div class="album" id="albumGrid"></div>
+        <div class="fans-empty album-empty" id="albumEmpty" style="display:none"><span class="em">📷</span>合影还在上传，稍等一下</div>
+        <div class="album-note">
+          <span class="n-ico">📸</span>
+          照片还在更新噢，想把回忆<em>永远留在这里</em>，可以在<b>富贵直播时来合影</b>噢，合影都会<em>永远留在这里</em>！
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：个人美照 ===== -->
+  <section class="view" id="view-self">
+    <div class="shell">
+      <button class="back" data-back>← 回到回忆</button>
+      <div class="panel">
+        <h2 class="page-title">富贵的个人美照</h2>
+        <p class="page-sub">只拍我一个人的那种</p>
+        <div class="album" id="selfGrid"></div>
+        <div class="fans-empty album-empty" id="selfEmpty"><span class="em">🌸</span>还在挑照片，过两天就放上来</div>
+        <div class="album-note">
+          <span class="n-ico">🌸</span>
+          富贵的<b>美照还在更新</b>，请多留意！
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-quiz">
+    <div class="shell">
+      <button class="back" data-back>← 回到首页</button>
+      <div class="panel">
+
+        <div id="qzIntro">
+          <h2 class="page-title">真爱粉测试</h2>
+          <p class="page-sub">几道关于富贵的小问题，看看你到底有多懂他</p>
+
+          <div class="qz-form" id="qzForm">
+            <div class="qz-av-row">
+              <button class="qz-av-pick" id="qzAvPick" type="button" title="上传头像" aria-label="上传头像"><span id="qzAvPrev">＋</span></button>
+              <span class="qz-av-txt">
+                <b>头像</b>
+                <i>可以不填，传了榜单上就会显示你</i>
+              </span>
+              <button class="qz-av-clr" id="qzAvClr" type="button">去掉</button>
+              <input type="file" id="qzAvFile" accept="image/*" hidden />
+            </div>
+            <label class="qz-fld">
+              <span>抖音名字</span>
+              <input id="qzNameIn" type="text" maxlength="16" placeholder="你在抖音上的名字" autocomplete="off" />
+            </label>
+            <label class="qz-fld">
+              <span>抖音号</span>
+              <input id="qzIdIn" type="text" maxlength="24" placeholder="例如 fugui666（不用带 @）" autocomplete="off" />
+            </label>
+            <p class="qz-form-tip" id="qzFormMsg">成绩按抖音名字上墙，同一个抖音号重复测只留最新一次</p>
+          </div>
+
+          <button class="btn mint" id="qzStart" type="button">开始测试 ✨</button>
+          <p class="qz-tip-line">题目顺序和选项顺序每次都会重新洗一遍；重复测试只保留最新的成绩</p>
+        </div>
+
+        <div id="qzTest" style="display:none">
+          <div class="qz-meta">
+            <span class="qz-who" id="qzWho"></span>
+            <span id="qzCount">第 1 题</span>
+          </div>
+          <div class="qz-progress"><i id="qzBar"></i></div>
+
+          <div class="qz-q">
+            <span class="qz-qno" id="qzQno">QUESTION 01</span>
+            <h3 class="qz-qt" id="qzQt"></h3>
+            <span class="qz-tip" id="qzQtip" style="display:none"></span>
+          </div>
+
+          <div class="qz-opts" id="qzOpts"></div>
+
+          <button class="btn" id="qzNext" type="button" style="display:none">选好了，下一题 →</button>
+          <button class="btn ghost" id="qzQuit" type="button">不测了，回首页</button>
+        </div>
+
+        <div id="qzLoad" style="display:none">
+          <div class="qz-load">
+            <div class="qz-ring"></div>
+            <h3>正在核对答案…</h3>
+            <p class="qz-scan" id="qzScan">翻一翻直播录像</p>
+            <div class="qz-loadbar"><i id="qzLoadBar"></i></div>
+          </div>
+        </div>
+
+        <div id="qzResult" style="display:none">
+          <div class="qz-result" id="qzResultBox">
+            <span class="qz-badge" id="qzBadge"></span>
+            <div class="qz-tier" id="qzTier"></div>
+            <p class="qz-score" id="qzScore"></p>
+            <div class="qz-words" id="qzWords"></div>
+            <p class="qz-rank-line" id="qzRankLine"></p>
+            <button class="btn mint" id="qzAgain" type="button">再测一次 ↻</button>
+            <button class="btn ghost" id="qzBoardBtn" type="button">看看大家的排名</button>
+          </div>
+        </div>
+
+        <div class="qz-board" id="qzBoardWrap">
+          <div class="qz-board-head">
+            <h3>粉丝测试排名<span class="qz-src" id="qzSrc"></span></h3>
+            <button class="qz-refresh" id="qzRefresh" type="button">刷新 ↻</button>
+          </div>
+          <div class="qz-list" id="qzList"></div>
+          <div class="qz-empty" id="qzEmpty">还没有人上榜，你可以是第一个 💗</div>
+
+          <div class="qz-mine-anchor" id="qzMineSentinel"></div>
+          <div class="qz-mine" id="qzMine" style="display:none">
+            <span class="qz-mine-tag">我的位置</span>
+            <span class="qz-av" id="qzMineAv">富</span>
+            <span class="qz-mine-txt">
+              <b id="qzMineName">—</b>
+              <i id="qzMineTier">还没测过</i>
+            </span>
+            <span class="qz-mine-rank">第 <b id="qzMineRank">-</b> 名</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>© 富贵的 Minecraft 小站 · 用方块和时间搭起来的小地方 <span class="heart">♡</span></footer>
+
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <button class="lb-x" id="lbClose" type="button" aria-label="关闭">✕</button>
+  <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="上一张">‹</button>
+  <img id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="合影" />
+  <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="下一张">›</button>
+</div>
+
+<div class="egg-mask" id="eggMask" aria-hidden="true">
+  <div class="egg-box">
+    <button class="egg-close" id="eggClose" type="button" aria-label="关闭彩蛋">✕</button>
+    <video id="eggVideo" playsinline preload="none" disablepictureinpicture disableremoteplayback draggable="false" controlslist="nodownload noplaybackrate"></video>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 标签页标题（有些入口会用应用名覆盖，这里再兜一次） */
+  try{ document.title = "富贵的 Minecraft 小站"; }catch(e){}
+
+
+  /* ---------- 可爱音效（Web Audio 合成，无外部音频文件） ---------- */
+  var actx = null, soundOn = true;
+  try { soundOn = localStorage.getItem("nf_sound") !== "off"; } catch(e){}
+  var soundBtn = document.getElementById("soundBtn");
+
+  function ctx(){
+    if(!actx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      actx = new AC();
+    }
+    if(actx.state === "suspended") actx.resume();
+    return actx;
+  }
+
+  function tone(freq, dur, type, gain, slideTo, delay){
+    var c = ctx(); if(!c) return;
+    var t0 = c.currentTime + (delay || 0);
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t0);
+    if(slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain || 0.12, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(c.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.04);
+  }
+
+  var S = {
+    tap: function(){
+      tone(720, 0.13, "sine", 0.10, 1180);
+      tone(1440, 0.07, "triangle", 0.035, 1900, 0.01);
+    },
+    pop: function(){
+      tone(420, 0.11, "sine", 0.09, 900);
+    },
+    hover: function(){
+      tone(1500, 0.045, "sine", 0.018);
+    },
+    ok: function(){
+      tone(1046, 0.14, "sine", 0.085);
+      tone(1318, 0.14, "sine", 0.075, null, 0.07);
+      tone(1568, 0.22, "sine", 0.07, null, 0.14);
+    },
+    off: function(){
+      tone(880, 0.1, "sine", 0.07, 560);
+    }
+  };
+  function play(name){ if(soundOn && S[name]) S[name](); }
+
+  document.addEventListener("pointerdown", function(e){
+    var t = e.target.closest ? e.target.closest("button, .card, a, .pack") : null;
+    if(!t) return;
+    if(t.id === "soundBtn") return;
+    play("tap");
+  }, {passive:true});
+
+  var fine = window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if(fine){
+    document.addEventListener("pointerover", function(e){
+      var t = e.target.closest ? e.target.closest(".card, .btn, .icon-btn, .back, .pack") : null;
+      if(!t || t.contains(e.relatedTarget)) return;
+      play("hover");
+    }, {passive:true});
+  }
+
+  /* 音效开关 */
+  function paintSound(){
+    soundBtn.textContent = soundOn ? "🔔" : "🔕";
+    soundBtn.classList.toggle("on", soundOn);
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  }
+  paintSound();
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    paintSound();
+    try { localStorage.setItem("nf_sound", soundOn ? "on" : "off"); } catch(e){}
+    if(soundOn) S.ok(); else S.off();
+    toast(soundOn ? "音效已打开 ✨" : "音效已关闭");
+  });
+
+  /* ---------- 轻提示 ---------- */
+  var toastEl = document.getElementById("toast"), toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- 整合包数据（新增包：在这里加一条即可） ---------- */
+  var PACKS = {
+    live: {
+      id: "live",
+      icon: "🎬",
+      name: "富贵（直播同款）",
+      sub: "直播时在玩的那一套 · 轻量好开",
+      badge: "直播同款",
+      hallo: "#efeafc",
+      mc: "1.20.1", loader: "Fabric 0.17.1", mods: "39 个", size: "约 68 MB",
+      bytes: 71751773,
+      file: "富贵（直播同款).zip",
+      sha1: "B3FBA049",
+      url: "https://aka.doubaocdn.com/s/OeruN2BtVr",
+      hasPCL: false
+    },
+    yanglao: {
+      id: "yanglao",
+      icon: "🍵",
+      name: "富贵养老包",
+      sub: "轻松慢节奏，配置友好，适合长住",
+      badge: "推荐养老",
+      hallo: "#e9f7f1",
+      mc: "1.20.1", loader: "Fabric 0.17.1", mods: "61 个", size: "约 103 MB",
+      bytes: 107840217,
+      file: "富贵养老包.zip",
+      sha1: "A46250F3",
+      url: "https://aka.doubaocdn.com/s/97wrc3BfPn",
+      hasPCL: false
+    },
+    fugui: {
+      id: "fugui",
+      icon: "🌙",
+      name: "富贵在发呆",
+      sub: "内容最全的一包，光影和优化都调好了",
+      badge: "完整版",
+      hallo: "#fdeef3",
+      mc: "1.20.1", loader: "Fabric 0.17.2", mods: "54 个", size: "约 1.40 GB",
+      bytes: 1501999744,
+      file: "富贵在发呆.zip",
+      sha1: "07D05870",
+      url: "https://aka.doubaocdn.com/s/Uglff2UetH",
+      hasPCL: false
+    },
+    server: {
+      id: "server",
+      icon: "📦",
+      name: "南风北巷服务器",
+      sub: "含 PCL2 启动器 + mrpack 整合包 · 原样打包",
+      badge: "最新版 v1.0.0",
+      hallo: "#e9f7f1",
+      mc: "1.20.1", loader: "Fabric 0.20.1", mods: "45 个", size: "约 14.8 MB",
+      bytes: 15496544,
+      file: "南风北巷服务器.zip",
+      sha1: "EEF66D38",
+      url: "https://aka.doubaocdn.com/s/Y36s2z5hxW",
+      hasPCL: true
+    }
+  };
+
+  var PACK_ORDER = ["live", "yanglao", "fugui"];
+
+  /* ---------- 列表页 ---------- */
+  var packList = document.getElementById("packList");
+  if(packList){
+    packList.innerHTML = PACK_ORDER.map(function(id){
+      var p = PACKS[id];
+      return '<a class="pack" href="#/download/' + p.id + '" data-nav>' +
+        '<span class="pico">' + p.icon + '</span>' +
+        '<span class="pinfo">' +
+          '<span class="pname">' + p.name + '</span>' +
+          '<span class="pmeta">MC ' + p.mc + ' · ' + p.loader + ' · ' + p.mods + '模组 · ' + p.size + '</span>' +
+        '</span>' +
+        '<span class="parrow">›</span>' +
+      '</a>';
+    }).join("");
+  }
+
+  /* ---------- 下载页渲染 ---------- */
+  var packPanel = document.getElementById("packPanel");
+  var currentPack = null;
+  var dlBusy = false;
+
+  function stepsFor(p){
+    if(p.hasPCL){
+      return [
+        '<b>下载</b>压缩包「' + p.file + '」，下完先解压。',
+        '双击解压出来的 <b>Plain Craft Launcher.exe</b> 打开启动器。',
+        '在启动器里点「版本列表 → 导入整合包」，选中同目录的 <b>modpack.mrpack</b>。',
+        '等它把 ' + p.mods + ' 补齐，选这个版本启动，就可以进服务器啦。'
+      ];
+    }
+    return [
+      '<b>下载</b>压缩包「' + p.file + '」，下完不用解压。',
+      '打开 <b>PCL2 启动器</b>，点「版本列表 → 导入整合包」。',
+      '选中刚下载的 <b>zip 文件</b>；如果提示格式不支持，就把它的后缀 .zip 改成 .mrpack 再导入一次。',
+      '等它把 ' + p.mods + ' 模组补齐，选这个版本启动就能玩。'
+    ];
+  }
+
+  function renderPack(id){
+    var p = PACKS[id] || PACKS.server;
+    currentPack = p;
+    dlBusy = false;
+    var big = p.bytes > 300 * 1024 * 1024;
+    packPanel.innerHTML =
+      '<div class="dl-head">' +
+        '<h2>' + p.name + '<small>' + p.sub + '</small></h2>' +
+        '<span class="badge">' + p.badge + '</span>' +
+      '</div>' +
+      '<div class="specs">' +
+        '<div class="spec"><span>游戏版本</span><b>' + p.mc + '</b></div>' +
+        '<div class="spec"><span>加载器</span><b>' + p.loader + '</b></div>' +
+        '<div class="spec"><span>模组数量</span><b>' + p.mods + '</b></div>' +
+        '<div class="spec"><span>文件大小</span><b>' + p.size + '</b></div>' +
+      '</div>' +
+      '<div class="file-row">' +
+        '<span>📄</span><span class="fname">' + p.file + '</span>' +
+        '<span class="hash">SHA1 ' + p.sha1 + '…</span>' +
+      '</div>' +
+      (p.id === 'server' ? '<div class="ip-row"><span class="iplabel">🌐 服务器地址</span>' +
+        '<button class="ip-copy" type="button" data-ip="zjv.rainplay.cn:10322">zjv.rainplay.cn:10322<i>⧉</i></button></div>' : '') +
+      '<button class="btn mint" id="dlBtn" type="button" data-tap>⬇ 下载整合包（电脑版）</button>' +
+      '<button class="btn lav" id="dlMobile" type="button" style="margin-top:10px" data-tap>⬇ 下载整合包（手机版）</button>' +
+      '<h4 class="steps-title">电脑版安装整合包教程</h4>' +
+      '<ol class="steps">' + stepsFor(p).map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ol>' +
+      '<div class="note">' +
+        (big ? '这个包有 ' + p.size + '，建议在电脑上、用稳定的网络下载；浏览器下载大文件时不要中途关掉页面。<br>' : '') +
+        '下载时会自动按原文件名保存为「' + p.file + '」；如果浏览器给了别的名字，手动改回来就好。<br>' +
+        '第一次启动需要联网补全模组，网速慢的话多等一会儿；某个模组下载失败时，重新导入一次通常会自己补上。' +
+      '</div>';
+  }
+
+    /* ---------- 下载逻辑（保证文件名不变） ---------- */
+  function setBtnText(txt){
+    var b = document.getElementById("dlBtn");
+    if(b) b.textContent = txt;
+  }
+
+  function startDownload(p){
+    if(dlBusy) return;
+    var LABEL = p.label || "⬇ 下载整合包（电脑版）";
+    var total = p.bytes || 0;
+    dlBusy = true;
+    setBtnText("⬇ 下载中 0%");
+    play("pop");
+
+    function progress(n){
+      var pct = total ? Math.min(99, Math.round(n / total * 100)) : 0;
+      setBtnText(pct ? "⬇ 下载中 " + pct + "%" : "⬇ 下载中…");
+    }
+    function done(msg){
+      dlBusy = false;
+      setBtnText(LABEL);
+      S.ok();
+      toast(msg);
+    }
+    function reset(msg){
+      dlBusy = false;
+      setBtnText(LABEL);
+      toast(msg);
+    }
+    function readAll(){
+      return fetch(p.url, {mode:"cors"}).then(function(res){
+        if(!res.ok) throw new Error("http " + res.status);
+        if(!res.body || !res.body.getReader) return res.blob();
+        var reader = res.body.getReader(), chunks = [], n = 0;
+        function pump(){
+          return reader.read().then(function(r){
+            if(r.done) return new Blob(chunks, {type:"application/zip"});
+            chunks.push(r.value);
+            n += r.value.length;
+            progress(n);
+            return pump();
+          });
+        }
+        return pump();
+      });
+    }
+
+    var big = (p.bytes || 0) > 200 * 1024 * 1024;
+    var canPick = !!(window.showSaveFilePicker && window.isSecureContext);
+
+    /* 小文件：整包读进内存，按原文件名保存 —— 只产生一个文件 */
+    if(!big || !canPick){
+      readAll().then(function(blob){
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = p.file;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 180000);
+        done("已开始保存：" + p.file);
+      }).catch(function(){
+        reset("下载没成功，请再点一次下载");
+      });
+      return;
+    }
+
+    /* 大文件：边下边写盘，文件名固定；失败也不追加第二个文件 */
+    var picker = null;
+    try{
+      picker = window.showSaveFilePicker({
+        suggestedName: p.file,
+        types: [{description:"ZIP 压缩包", accept:{"application/zip":[".zip"]}}]
+      });
+    }catch(err){ picker = null; }
+
+    if(!picker || typeof picker.then !== "function"){
+      reset("这个浏览器不支持直接保存，换成 Chrome 或 Edge 再试试");
+      return;
+    }
+
+    picker.then(function(handle){
+      return fetch(p.url, {mode:"cors"}).then(function(res){
+        if(!res.ok) throw new Error("http " + res.status);
+        var w = handle.createWritable();
+        var reader = res.body.getReader(), n = 0;
+        function pump(){
+          return reader.read().then(function(r){
+            if(r.done) return w.close();
+            n += r.value.length;
+            progress(n);
+            return w.write(r.value).then(pump);
+          });
+        }
+        return pump();
+      });
+    }).then(function(){
+      done("已保存：" + p.file);
+    }).catch(function(err){
+      if(err && err.name === "AbortError"){ reset("已取消保存"); }
+      else { reset("保存没成功，请再点一次下载"); }
+    });
+  }
+
+  /* 委托：下载 / 手机版提示 / 返回 */
+  document.addEventListener("click", function(e){
+    var dl = e.target.closest ? e.target.closest("#dlBtn") : null;
+    if(dl && currentPack){
+      e.preventDefault();
+      startDownload(currentPack);
+      return;
+    }
+    var mob = e.target.closest ? e.target.closest("#dlMobile") : null;
+    if(mob){
+      S.off();
+      toast("手机版暂时没有，可以试试下载电脑版的噢！");
+      return;
+    }
+  });
+
+  /* ---------- 光影数据（新增光影：在这里加一条即可） ---------- */
+  var SHADERS = {
+    kappa: {
+      id: "kappa",
+      icon: "🌄",
+      name: "Kappa v5.2",
+      sub: "高配写实风格，光照层次很细，比较吃显卡",
+      badge: "高配写实",
+      style: "写实 · 高配",
+      need: "建议 3060 及以上",
+      size: "约 3.7 MB",
+      bytes: 3875015,
+      file: "【高配写实光影】Kappa_v5.2.zip",
+      sha1: "BB86FCAE",
+      url: "https://aka.doubaocdn.com/s/Wjn2r8yWiu"
+    },
+    derivative: {
+      id: "derivative",
+      icon: "☁️",
+      name: "Derivative Dev WeatherSystem-Test",
+      sub: "国创写实光影，带体积云和天气系统",
+      badge: "体积云",
+      style: "写实 · 体积云",
+      need: "中等偏上配置",
+      size: "约 4.1 MB",
+      bytes: 4282151,
+      file: "【国创光影写实】体积云Derivative Dev WeatherSystem-Test .zip",
+      sha1: "D2760887",
+      url: "https://aka.doubaocdn.com/s/Tu3kBLYzhx"
+    },
+    photon: {
+      id: "photon",
+      icon: "🌤️",
+      name: "Photon 11.6（汉化）",
+      sub: "经典写实光影，设置项都汉化好了",
+      badge: "汉化版",
+      style: "写实 · 汉化",
+      need: "中端配置可跑",
+      size: "约 1.5 MB",
+      bytes: 1560609,
+      file: "【汉化】photon光影 11.6.zip",
+      sha1: "B64147FD",
+      url: "https://aka.doubaocdn.com/s/qGyGRpZc11"
+    },
+    iterationt: {
+      id: "iterationt",
+      icon: "🌅",
+      name: "iterationT 3.2.0",
+      sub: "偏真实又柔和，帧数相对稳",
+      badge: "帧数友好",
+      style: "写实 · 轻快",
+      need: "中低配也友好",
+      size: "约 40.9 MB",
+      bytes: 42846946,
+      file: "iterationT_3.2.0.zip",
+      sha1: "DDADD31E",
+      url: "https://aka.doubaocdn.com/s/ObUOUYgy9i"
+    }
+  };
+
+  var SHADER_ORDER = ["kappa", "derivative", "photon", "iterationt"];
+
+  /* 光影列表页 */
+  var shaderList = document.getElementById("shaderList");
+  if(shaderList){
+    shaderList.innerHTML = SHADER_ORDER.map(function(id){
+      var s = SHADERS[id];
+      return '<a class="pack" href="#/shader/' + s.id + '" data-nav>' +
+        '<span class="pico">' + s.icon + '</span>' +
+        '<span class="pinfo">' +
+          '<span class="pname">' + s.name + '</span>' +
+          '<span class="pmeta">' + s.style + ' · ' + s.size + ' · ' + s.need + '</span>' +
+        '</span>' +
+        '<span class="parrow">›</span>' +
+      '</a>';
+    }).join("");
+  }
+
+  function shaderSteps(){
+    return [
+      '<b>下载</b>光影压缩包，<b>不用解压</b>。',
+      '打开游戏目录里的 <b>.minecraft</b> 文件夹：PCL2 里点「版本设置 → 打开版本文件夹」的上一级，或按 Win+R 输入 <b>%appdata%\.minecraft</b>。',
+      '把 zip 整个丢进 <b>shaderpacks</b> 文件夹；没有这个文件夹就自己新建一个，名字要完全一样。',
+      '进游戏点「选项 → 视频设置 → 光影」，选中刚放进去的光影，点「应用」就好。'
+    ];
+  }
+
+  /* 光影下载页 */
+  var shaderPanel = document.getElementById("shaderPanel");
+
+  function renderShader(id){
+    var s = SHADERS[id] || SHADERS.kappa;
+    s.label = "⬇ 下载光影";
+    currentPack = s;
+    dlBusy = false;
+    shaderPanel.innerHTML =
+      '<div class="dl-head">' +
+        '<h2>' + s.name + '<small>' + s.sub + '</small></h2>' +
+        '<span class="badge">' + s.badge + '</span>' +
+      '</div>' +
+      '<div class="specs">' +
+        '<div class="spec"><span>适配版本</span><b>1.20.1 及以下</b></div>' +
+        '<div class="spec"><span>风格</span><b>' + s.style + '</b></div>' +
+        '<div class="spec"><span>配置要求</span><b>' + s.need + '</b></div>' +
+        '<div class="spec"><span>文件大小</span><b>' + s.size + '</b></div>' +
+      '</div>' +
+      '<div class="file-row">' +
+        '<span>📄</span><span class="fname">' + s.file + '</span>' +
+        '<span class="hash">SHA1 ' + s.sha1 + '…</span>' +
+      '</div>' +
+      '<button class="btn mint" id="dlBtn" type="button" data-tap>⬇ 下载光影</button>' +
+      '<h4 class="steps-title">安装光影教程</h4>' +
+      '<ol class="steps">' + shaderSteps().map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>' +
+      '<div class="note">' +
+        '下载时会自动按原文件名保存为「' + s.file + '」；如果浏览器给了别的名字，手动改回来就好。<br>' +
+        '<b>光影是搬运过来的噢！</b>想下载原版，请去找原创作者。' +
+      '</div>';
+  }
+
+  /* ---------- 会员列表（加人只改这里） ---------- */
+  /* 等级榜：{ name: "昵称", level: 12 } */
+  var FANS = [
+    { name: "一调鱼仔", level: 12 },
+    { name: "皮蛋", level: 11 },
+    { name: "江户彼岸", level: 11 },
+    { name: "小星", level: 10 },
+    { name: "非非", level: 10 },
+  ];
+
+  /* 贡献榜：{ name, avatar, role, intro } */
+  var CONTRIB = [
+    {
+      name: "China丶糖果",
+      avatar: "data:image/webp;base64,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",
+      role: "南风北巷服务器服主",
+      intro: "南风北巷服务器的服主。开服、机器维护、服里大大小小的事情都是她在扛，服务器能一直开到现在，靠的就是她。没有她，就没有这个能一起挖矿、一起迷路的地方。"
+    },
+    {
+      name: "一调鱼仔",
+      avatar: "data:image/webp;base64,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",
+      role: "富贵皮肤制作者 · 本站制作者",
+      intro: "给富贵做了整套皮肤，同时也是这个小站的制作者。页面的配色、圆角和那些可爱的按键音效，都是他一点点调出来的。"
+    }
+  ];
+
+  var fansTab = "level";
+
+  function emptyBox(txt){
+    return '<div class="fans-empty"><span class="em">🐣</span>' + txt + '</div>';
+  }
+
+  function renderFans(){
+    var box = document.getElementById("fansList");
+    if(!box) return;
+
+    if(fansTab === "point"){
+      if(!CONTRIB.length){ box.innerHTML = emptyBox("贡献榜还在整理，名单马上就来"); return; }
+      box.innerHTML = CONTRIB.map(function(f){
+        return '<details class="fan-row contrib frow">' +
+          '<summary class="fsum">' +
+            '<img class="favatar" src="' + f.avatar + '" alt="' + f.name + '" />' +
+            '<span class="fan-name">' + f.name + '</span>' +
+            '<span class="ftoggle">贡献内容<i class="caret"></i></span>' +
+          '</summary>' +
+          '<div class="fintro"><p><b>' + f.role + '</b> — ' + f.intro + '</p></div>' +
+        '</details>';
+      }).join("");
+      return;
+    }
+
+    var arr = FANS.slice().sort(function(a, b){ return (b.level || 0) - (a.level || 0); });
+    if(!arr.length){ box.innerHTML = emptyBox("等级榜还在整理，名单马上就来"); return; }
+    var head = '<div class="fans-head">' +
+      '<span class="fh-rank">排名</span>' +
+      '<span class="fh-name">抖音名字</span>' +
+      '<span class="fh-val">粉丝团等级</span>' +
+    '</div>';
+    box.innerHTML = head + arr.map(function(f, i){
+      var cls = i === 0 ? ' top1' : (i === 1 ? ' top2' : (i === 2 ? ' top3' : ''));
+      return '<div class="fan-row' + cls + '">' +
+        '<span class="frank">' + (i + 1) + '</span>' +
+        '<span class="fan-name">' + f.name + '</span>' +
+        '<span class="fan-val"><em>粉丝团</em><b>' + (f.level || 0) + '</b>级</span>' +
+      '</div>';
+    }).join("");
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest(".tab") : null;
+    if(!t) return;
+    document.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); });
+    t.classList.add("active");
+    fansTab = t.getAttribute("data-tab") || "level";
+    renderFans();
+    play("pop");
+  });
+
+  /* ---------- 游戏回忆（加照片只改这里） ---------- */
+  /* 合影：照片都打包进网页里了，写本地路径就行，越前面的越靠前 */
+  var MEMORY = [
+    "assets/memory/mem01.jpg",
+    "assets/memory/mem02.jpg",
+    "assets/memory/mem03.jpg",
+    "assets/memory/mem04.jpg",
+    "assets/memory/mem05.jpg",
+    "assets/memory/mem06.jpg",
+    "assets/memory/mem07.jpg",
+    "assets/memory/mem08.jpg",
+    "assets/memory/mem09.jpg",
+    "assets/memory/mem10.jpg",
+    "assets/memory/mem11.jpg",
+    "assets/memory/mem12.jpg",
+    "assets/memory/mem13.jpg",
+    "assets/memory/mem14.jpg",
+    "assets/memory/mem15.jpg"
+  ];
+  /* 个人美照：同上 */
+  var SELF = [
+    "assets/self/self01.jpg",
+    "assets/self/self02.jpg"
+  ];
+
+  /* ---------- 离线素材包（打包脚本自动生成，别手改） ---------- */
+  var ASSET_MAP = {
+    "assets/memory/mem01.jpg": "assets/webp/mem01.webp",
+    "assets/memory/mem02.jpg": "assets/webp/mem02.webp",
+    "assets/memory/mem03.jpg": "assets/webp/mem03.webp",
+    "assets/memory/mem04.jpg": "assets/webp/mem04.webp",
+    "assets/memory/mem05.jpg": "assets/webp/mem05.webp",
+    "assets/memory/mem06.jpg": "assets/webp/mem06.webp",
+    "assets/memory/mem07.jpg": "assets/webp/mem07.webp",
+    "assets/memory/mem08.jpg": "assets/webp/mem08.webp",
+    "assets/memory/mem09.jpg": "assets/webp/mem09.webp",
+    "assets/memory/mem10.jpg": "assets/webp/mem10.webp",
+    "assets/memory/mem11.jpg": "assets/webp/mem11.webp",
+    "assets/memory/mem12.jpg": "assets/webp/mem12.webp",
+    "assets/memory/mem13.jpg": "assets/webp/mem13.webp",
+    "assets/memory/mem14.jpg": "assets/webp/mem14.webp",
+    "assets/memory/mem15.jpg": "assets/webp/mem15.webp",
+    "assets/self/self01.jpg": "assets/webp/self01.webp",
+    "assets/self/self02.jpg": "assets/webp/self02.webp",
+    "assets/video/egg-about.mp4": "assets/video/egg-about-web.mp4",
+  };
+  function asset(u){ return ASSET_MAP[u] || u; }
+  MEMORY = MEMORY.map(asset);
+  SELF = SELF.map(asset);
+
+  function thumbOf(u){
+    return /^assets\/webp\/[^/]+$/.test(u) ? u.replace("/webp/", "/webp/th/") : u;
+  }
+  function shotList(list, kind){
+    return list.map(function(u, i){
+      var big = (kind !== "self" && i % 5 === 0) ? " big" : "";
+      var t = thumbOf(u);
+      /* 大格子在电脑上是宽 560，屏幕密集时直接取原图，避免糊 */
+      var srcset = big && t !== u ? ' srcset="' + t + ' 520w, ' + u + ' 1200w" sizes="(max-width:760px) 94vw, 560px"' : "";
+      return '<figure class="shot' + big + '" data-shot="' + i + '" data-kind="' + kind + '">' +
+        '<img src="' + t + '"' + srcset + ' alt="' + (kind === "self" ? "个人照 " : "合影 ") + (i + 1) + '" loading="lazy" decoding="async" />' +
+      '</figure>';
+    }).join("");
+  }
+
+  function renderMemoryBits(){
+    var strip = document.getElementById("memStrip");
+    var cnt = document.getElementById("albumCount");
+    var thumb = document.getElementById("memThumbImg");
+    /* 最新加进来的那张排在最前面 */
+    var latest = MEMORY.slice().reverse();
+    if(strip) strip.innerHTML = latest.slice(0, 3).map(function(u){
+      return '<img src="' + thumbOf(u) + '" alt="" loading="lazy" decoding="async" />';
+    }).join("");
+    if(thumb && MEMORY.length) thumb.src = thumbOf(MEMORY[MEMORY.length - 1]);
+    if(cnt) cnt.textContent = MEMORY.length + " 张合影";
+  }
+
+  function renderAlbum(){
+    var grid = document.getElementById("albumGrid");
+    var empty = document.getElementById("albumEmpty");
+    var sub = document.getElementById("albumSub");
+    if(!grid) return;
+    grid.innerHTML = shotList(MEMORY.slice().reverse(), "group");
+    if(empty) empty.style.display = MEMORY.length ? "none" : "block";
+    if(sub) sub.textContent = MEMORY.length ? "共 " + MEMORY.length + " 张 · 点一张放大，左右可以翻" : "点一张可以放大看";
+    renderMemoryBits();
+  }
+
+  function renderSelf(){
+    var grid = document.getElementById("selfGrid");
+    var empty = document.getElementById("selfEmpty");
+    var strip = document.getElementById("selfStrip");
+    var cnt = document.getElementById("selfCount");
+    if(!grid) return;
+    var latest = SELF.slice().reverse();
+    grid.innerHTML = shotList(latest, "self");
+    /* 照片少的时候放大一点摆，别孤零零缩在角落 */
+    if(latest.length && latest.length <= 3){
+      grid.style.gridTemplateColumns = "repeat(" + latest.length + ",1fr)";
+      grid.style.gridAutoRows = "212px";
+    }else{
+      grid.style.gridTemplateColumns = "";
+      grid.style.gridAutoRows = "";
+    }
+    if(empty) empty.style.display = SELF.length ? "none" : "block";
+    if(strip) strip.innerHTML = latest.slice(0, 2).map(function(u){
+      return '<img src="' + u + '" alt="" loading="lazy" />';
+    }).join("");
+    if(cnt) cnt.textContent = SELF.length + " 张美照";
+  }
+
+  /* 看图浮层 */
+  var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  var lbEl = null, lbImg = null, lbSrc = [], lbAt = 0;
+  function lbInit(){
+    lbEl = document.getElementById("lightbox");
+    lbImg = document.getElementById("lbImg");
+    if(!lbEl) return;
+    document.getElementById("lbClose").addEventListener("click", lbClose);
+    document.getElementById("lbPrev").addEventListener("click", function(e){ e.stopPropagation(); lbStep(-1); });
+    document.getElementById("lbNext").addEventListener("click", function(e){ e.stopPropagation(); lbStep(1); });
+    lbEl.addEventListener("click", function(e){ if(e.target === lbEl) lbClose(); });
+    document.addEventListener("keydown", function(e){
+      if(!lbEl.classList.contains("on")) return;
+      if(e.key === "Escape") lbClose();
+      if(e.key === "ArrowLeft") lbStep(-1);
+      if(e.key === "ArrowRight") lbStep(1);
+    });
+  }
+  function lbShow(i){
+    lbAt = (i + lbSrc.length) % lbSrc.length;
+    lbImg.src = lbSrc[lbAt];
+  }
+  function lbStep(d){ if(lbSrc.length < 2) return; lbShow(lbAt + d); }
+  function lbOpen(list, i){
+    if(!lbEl || !list.length) return;
+    lbSrc = list;
+    lbEl.classList.add("on");
+    lbEl.setAttribute("aria-hidden", "false");
+    lbShow(i);
+  }
+  function lbClose(){
+    if(!lbEl) return;
+    lbEl.classList.remove("on");
+    lbEl.setAttribute("aria-hidden", "true");
+    lbImg.src = BLANK;
+  }
+
+  document.addEventListener("click", function(e){
+    var sh = e.target.closest ? e.target.closest(".shot") : null;
+    if(!sh) return;
+    var i = parseInt(sh.getAttribute("data-shot"), 10);
+    lbOpen(sh.getAttribute("data-kind") === "self" ? SELF : MEMORY.slice().reverse(), i);
+  });
+
+  /* ---------- 真爱粉测试 ---------- */
+  var QZ_KEY = "fugui_quiz_board_v2";
+  try{ localStorage.removeItem("fugui_quiz_board_v1"); }catch(e){}
+  /* 背景音乐已下线：顺手把以前存在本机的音量/本地歌曲清干净 */
+  try{
+    localStorage.removeItem("fg_muz_vol_v1");
+    localStorage.removeItem("fg_muz_local_v1");
+    if(window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase("fg_muz_db");
+  }catch(e){}
+  var QZ_WHO = "fugui_quiz_who_v1";
+  var QZ_BANK = [
+    {
+      q: "富贵最爱喝的饮料是？",
+      multi: false,
+      opts: ["奶茶", "可乐", "雪碧", "旺仔牛奶"],
+      ans: ["旺仔牛奶"]
+    },
+    {
+      q: "富贵在播《我的世界》时最爱做什么？",
+      multi: true,
+      tip: "这题有两个正确答案，少选一个都没有分哦",
+      opts: ["喝旺仔牛奶", "水直播时长", "吹水", "随地大小建房子"],
+      ans: ["水直播时长", "随地大小建房子"]
+    },
+    {
+      q: "富贵的服务器是谁做的？",
+      multi: false,
+      opts: ["鱼仔", "富贵", "糖果", "不知道"],
+      ans: ["糖果"]
+    }
+  ];
+  var QZ_TIERS = {
+    love: {
+      name: "真爱粉", cls: "t1", badge: "💗 满 分 通 过",
+      words: [
+        "全部答对！旺仔牛奶、水直播时长、随地大小建房子，你一个都没落下，这份答卷富贵看了会想给你递一瓶牛奶。",
+        "你是那种连直播里随口一句话都记住了的人，真爱粉认证通过，站里给你留个最前排的位置。",
+        "答得太稳了，感觉你不是在答题，是在复述一场你看过很多遍的直播。",
+        "满分真爱粉！以后富贵再说“我最爱喝旺仔牛奶”，你就可以在旁边点点头说：我知道。"
+      ]
+    },
+    fan: {
+      name: "普通粉丝", cls: "t2", badge: "💛 差 一 点 点",
+      words: [
+        "答对了大部分，说明你是常来的熟面孔，再蹲几场直播就满分了。",
+        "离真爱只差一点点，答案都藏在直播里，下次别中途走开。",
+        "普通粉丝也不普通，至少有一半的你已经在富贵的生活里了。",
+        "分数不错，把错的那几道记住，下次回来就是真爱粉。"
+      ]
+    },
+    pass: {
+      name: "路人", cls: "t3", badge: "🍃 刚 好 路 过",
+      words: [
+        "刚路过也没关系，坐下来看一场直播，下次再来答一遍就好。",
+        "看来富贵还没在你首页出现过，去主播简介那一页逛逛，先认识一下这位盖房子的主播。",
+        "路人也是客，风是暖的，位置给你留着。",
+        "不认识很正常，谁都是从路人开始，慢慢看就成了老观众。"
+      ]
+    }
+  };
+
+  var qzState = { stage: "intro", name: "", id: "", avatar: "", qs: [], at: 0, picks: {}, score: 0, tier: "", list: [], rank: 0 };
+  var qzEl = {};
+
+  /* 测试前手填的抖音身份（可带头像），只存在本机，下次自动预填 */
+  var QZ_ME_KEY = "fg_qz_me_v1";
+  var qzAvState = "";
+  function qzMeGet(){
+    try{
+      var o = JSON.parse(localStorage.getItem(QZ_ME_KEY) || "{}");
+      return (o && typeof o === "object") ? o : {};
+    }catch(e){ return {}; }
+  }
+  function qzMeSet(name, id, avatar){
+    try{ localStorage.setItem(QZ_ME_KEY, JSON.stringify({ name: name, id: id, avatar: safeAv(avatar) || "" })); }catch(e){}
+  }
+  function qzAvPaint(av){
+    qzAvState = safeAv(av) || "";
+    var box = document.getElementById("qzAvPrev");
+    if(!box) return;
+    box.innerHTML = qzAvState ? '<img src="' + qzAvState + '" alt="头像" />' : "＋";
+  }
+  /* 头像压到 96×96 再存，几十 KB 以内，榜单上传也不拖速度 */
+  function qzAvRead(file, cb){
+    if(!file || !/^image\//.test(file.type || "")){ cb(""); return; }
+    var fr = new FileReader();
+    fr.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var S = 96, cv = document.createElement("canvas");
+          cv.width = S; cv.height = S;
+          var g = cv.getContext("2d");
+          var side = Math.min(img.width, img.height) || 1;
+          g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+          cb(cv.toDataURL("image/jpeg", 0.82));
+        }catch(e){ cb(""); }
+      };
+      img.onerror = function(){ cb(""); };
+      img.src = fr.result;
+    };
+    fr.onerror = function(){ cb(""); };
+    fr.readAsDataURL(file);
+  }
+
+  /* ---------- 在线榜：走自己站点上的云函数（/.netlify/functions/quiz） ----------
+     本地双击打开（file://）时没有云函数，会自动退回本机榜。 */
+  var QZ_API = "/.netlify/functions/quiz";
+  var QZ_ONLINE = /^https?:$/.test(location.protocol);
+  var qzCloudList = null;
+  var qzCloudFail = false;
+  function qzCloudGet(cb){
+    if(!QZ_ONLINE){ cb(null); return; }
+    fetch(QZ_API + "?t=" + Date.now(), { cache: "no-store" }).then(function(r){
+      if(!r.ok) throw new Error("bad");
+      return r.json();
+    }).then(function(d){
+      var list = (d && d.items) || [];
+      if(Object.prototype.toString.call(list) !== "[object Array]") list = [];
+      qzCloudList = list;
+      qzCloudFail = false;
+      cb(list);
+    }).catch(function(){ qzCloudFail = true; cb(null); });
+  }
+  function qzCloudPost(rec, cb){
+    if(!QZ_ONLINE){ cb(null); return; }
+    fetch(QZ_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(rec)
+    }).then(function(r){
+      if(!r.ok) throw new Error("bad");
+      return r.json();
+    }).then(function(d){
+      var list = (d && d.items) || [];
+      if(Object.prototype.toString.call(list) !== "[object Array]") throw new Error("bad");
+      qzCloudList = list;
+      cb(list);
+    }).catch(function(){ cb(null); });
+  }
+
+  function qzShuffle(a){
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function qzBoardRead(){
+    try{
+      var raw = localStorage.getItem(QZ_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Object.prototype.toString.call(list) === "[object Array]" ? list : [];
+    }catch(e){ return []; }
+  }
+  function qzBoardWrite(list){
+    try{ localStorage.setItem(QZ_KEY, JSON.stringify(list)); }catch(e){}
+  }
+  function qzTierRank(t){ return t === "love" ? 0 : (t === "fan" ? 1 : 2); }
+  function qzSortList(list){
+    return list.sort(function(a, b){
+      var ra = qzTierRank(a.tier), rb = qzTierRank(b.tier);
+      if(ra !== rb) return ra - rb;
+      return (a.ts || 0) - (b.ts || 0);
+    });
+  }
+  function qzMerge(list, rec){
+    var out = (list || []).filter(function(x){
+      return String(x.id || "").toLowerCase() !== String(rec.id || "").toLowerCase();
+    });
+    out.push(rec);
+    return qzSortList(out);
+  }
+  function qzSaveRecord(rec){
+    var list = qzMerge(qzBoardRead(), rec);
+    qzBoardWrite(list);
+    return list;
+  }
+  function qzTime(ts){
+    var d = new Date(ts || 0);
+    if(isNaN(d.getTime())) return "";
+    function p(n){ return n < 10 ? "0" + n : "" + n; }
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function qzRenderBoard(list){
+    var box = document.getElementById("qzList"), empty = document.getElementById("qzEmpty");
+    if(!box || !empty) return;
+    var data = list || qzCloudList || qzBoardRead();
+    var mine = qzState.stage === "result" ? String(qzState.id || "").toLowerCase() : "";
+    var src = document.getElementById("qzSrc");
+    if(src) src.textContent = QZ_ONLINE
+      ? (qzCloudFail ? "在线榜 · 连不上服务器，先看本机的"
+        : (list || qzCloudList ? "在线榜 · 实时同步" : "在线榜 · 正在同步…"))
+      : "本机榜 · 只记在这台设备";
+    if(!list && QZ_ONLINE && !qzCloudList){
+      qzCloudGet(function(l){ qzRenderBoard(l || qzBoardRead()); });
+      return;
+    }
+    qzPaintMine(data);
+    if(!data.length){
+      box.innerHTML = "";
+      empty.style.display = "block";
+      return;
+    }
+    empty.style.display = "none";
+    box.innerHTML = data.slice(0, 30).map(function(x, i){
+      var t = QZ_TIERS[x.tier] || QZ_TIERS.pass;
+      var isMe = mine && String(x.id || "").toLowerCase() === mine;
+      var av = safeAv(x.avatar);
+      var avHtml = av ? '<img src="' + av + '" alt="" />' : qzEsc(String(x.name || "?").slice(0, 1));
+      return '<div class="qz-row n' + (i < 3 ? (i + 1) : 0) + (isMe ? ' me' : '') + '">' +
+        '<span class="qz-num">' + (i + 1) + '</span>' +
+        '<span class="qz-av">' + avHtml + '</span>' +
+        '<span class="qz-name">' + qzEsc(x.name || "匿名观众") +
+          '<small>' + qzTime(x.ts) + (isMe ? " · 你" : "") + '</small></span>' +
+        '<span class="qz-tag ' + t.cls + '">' + t.name + '</span>' +
+        '</div>';
+    }).join("");
+  }
+  /* 榜单下面那条固定的「我的位置」 */
+  function qzPaintMine(data){
+    var bar = document.getElementById("qzMine");
+    if(!bar) return;
+    var m = qzMeGet();
+    var meName = String(m.name || "").trim();
+    var meId = String(m.id || "").trim().toLowerCase();
+    if(!meName && !meId){ bar.style.display = "none"; return; }
+    var myKey = meId || meName.toLowerCase();
+    var myRec = null, myIdx = -1;
+    for(var i = 0; i < data.length; i++){
+      var k = String(data[i].id || data[i].name || "").toLowerCase();
+      if(k === myKey || (meId && k === meId)){ myRec = data[i]; myIdx = i; break; }
+    }
+    bar.style.display = "";
+    fillAv(document.getElementById("qzMineAv"), myRec ? myRec.name : meName,
+      myRec ? myRec.avatar : "");
+    document.getElementById("qzMineName").textContent = myRec ? myRec.name : meName;
+    var tierEl = document.getElementById("qzMineTier");
+    if(myRec){
+      var t = QZ_TIERS[myRec.tier] || QZ_TIERS.pass;
+      tierEl.textContent = t.name + " · 答对 " + myRec.score + " 题";
+    }else{
+      tierEl.textContent = "还没上榜，测一次就能上榜";
+    }
+    document.getElementById("qzMineRank").textContent = myIdx >= 0 ? (myIdx + 1) : "-";
+  }
+
+  /* 每 5 秒拉一次最新的在线榜，人在测试页才拉 */
+  var qzPoll = null;
+  function qzPollStart(){
+    if(qzPoll || !QZ_ONLINE) return;
+    qzPoll = setInterval(function(){
+      if(document.hidden) return;
+      var v = document.getElementById("view-quiz");
+      if(v && v.classList.contains("active")){
+        qzCloudList = null;
+        qzRenderBoard();
+      }
+    }, 5000);
+    window.addEventListener("focus", qzSyncNow);
+    document.addEventListener("visibilitychange", function(){
+      if(!document.hidden) qzSyncNow();
+    });
+  }
+  function qzSyncNow(){
+    var v = document.getElementById("view-quiz");
+    if(!v || !v.classList.contains("active")) return;
+    qzCloudList = null;
+    qzRenderBoard();
+  }
+
+  /* 「我的位置」滑出视野时浮到屏幕右下角，随时能看到自己的名次 */
+  var qzMineIO = null;
+  function qzMineWatch(){
+    if(qzMineIO || !window.IntersectionObserver) return;
+    var sen = document.getElementById("qzMineSentinel");
+    if(!sen) return;
+    qzMineIO = new IntersectionObserver(function(es){
+      var bar = document.getElementById("qzMine");
+      if(!bar || bar.style.display === "none") return;
+      bar.classList.toggle("float", !es[0].isIntersecting);
+    }, { threshold: 0 });
+    qzMineIO.observe(sen);
+  }
+  function qzMineUnfloat(){
+    var bar = document.getElementById("qzMine");
+    if(bar) bar.classList.remove("float");
+  }
+  /* 换了头像，榜上自己那行的头像也跟着换 */
+  function qzPatchAvatar(name, data){
+    if(!name || !data) return;
+    var key = String(name).toLowerCase();
+    var hit = false;
+    var list = qzBoardRead();
+    list.forEach(function(x){
+      if(String(x.id || x.name || "").toLowerCase() === key){ x.avatar = data; hit = true; }
+    });
+    if(hit) qzBoardWrite(list);
+    if(qzCloudList) qzCloudList.forEach(function(x){
+      if(String(x.id || x.name || "").toLowerCase() === key) x.avatar = data;
+    });
+    qzPaintMine(qzCloudList || list);
+    qzRenderBoard(qzCloudList || list);
+  }
+  function qzEsc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function qzShowStage(stage){
+    qzState.stage = stage;
+    var map = { intro: "qzIntro", test: "qzTest", load: "qzLoad", result: "qzResult" };
+    Object.keys(map).forEach(function(k){
+      var el = document.getElementById(map[k]);
+      if(el) el.style.display = (k === stage) ? "" : "none";
+    });
+    var bw = document.getElementById("qzBoardWrap");
+    if(bw) bw.style.display = (stage === "test" || stage === "load") ? "none" : "";
+    if(stage === "intro" || stage === "result") qzRenderBoard();
+  }
+
+  function qzStartTest(){
+    var ni = document.getElementById("qzNameIn"), ii = document.getElementById("qzIdIn");
+    var msg = document.getElementById("qzFormMsg");
+    var name = String((ni && ni.value) || "").trim().replace(/\s+/g, " ").slice(0, 16);
+    var id = String((ii && ii.value) || "").trim().replace(/^@+/, "").slice(0, 24);
+    function bad(t, el){
+      if(msg){ msg.textContent = t; msg.className = "qz-form-tip err"; }
+      toast(t);
+      play("pop");
+      if(el) try{ el.focus(); }catch(e){}
+    }
+    if(!name){ bad("先填一下你的抖音名字", ni); return; }
+    if(!id){ bad("再填一下抖音号，榜上靠它认人", ii); return; }
+    if(msg){ msg.className = "qz-form-tip"; msg.textContent = "成绩按抖音名字上墙，同一个抖音号重复测只留最新一次"; }
+    qzMeSet(name, id, qzAvState);
+    qzState.name = name;
+    qzState.id = id.toLowerCase();
+    qzState.avatar = qzAvState;
+
+    qzState.qs = qzShuffle(QZ_BANK.map(function(item){
+      return {
+        q: item.q, multi: !!item.multi, tip: item.tip || "",
+        opts: qzShuffle(item.opts.slice()), ans: item.ans.slice()
+      };
+    }));
+    qzState.at = 0;
+    qzState.picks = {};
+    qzState.score = 0;
+    qzState.tier = "";
+    qzShowStage("test");
+    qzRenderQuestion();
+    play("pop");
+  }
+
+  function qzRenderQuestion(){
+    var q = qzState.qs[qzState.at];
+    if(!q) return;
+    document.getElementById("qzWho").textContent = qzState.name;
+    document.getElementById("qzCount").textContent = "第 " + (qzState.at + 1) + " / " + qzState.qs.length + " 题";
+    document.getElementById("qzBar").style.width = Math.round(qzState.at / qzState.qs.length * 100) + "%";
+    document.getElementById("qzQno").textContent = "QUESTION " + (qzState.at + 1 < 10 ? "0" : "") + (qzState.at + 1);
+    document.getElementById("qzQt").textContent = q.q;
+    var tip = document.getElementById("qzQtip");
+    if(q.tip){ tip.textContent = q.tip; tip.style.display = "inline-block"; }
+    else { tip.textContent = ""; tip.style.display = "none"; }
+
+    var opts = document.getElementById("qzOpts");
+    opts.innerHTML = q.opts.map(function(o, i){
+      return '<button class="qz-opt' + (q.multi ? " multi" : "") + '" type="button" data-i="' + i + '">' +
+        '<span class="mark"></span><span class="txt">' + qzEsc(o) + '</span></button>';
+    }).join("");
+
+    var next = document.getElementById("qzNext");
+    next.style.display = q.multi ? "" : "none";
+    next.disabled = true;
+    next.style.opacity = ".55";
+    qzState.picks[qzState.at] = [];
+  }
+
+  function qzPickOption(btn){
+    var q = qzState.qs[qzState.at];
+    if(!q) return;
+    var idx = parseInt(btn.getAttribute("data-i"), 10);
+    var picked = qzState.picks[qzState.at] || [];
+    var name = q.opts[idx];
+    if(q.multi){
+      var at = picked.indexOf(name);
+      if(at >= 0) picked.splice(at, 1); else picked.push(name);
+      qzState.picks[qzState.at] = picked;
+      btn.classList.toggle("sel");
+      play("hover");
+      var next = document.getElementById("qzNext");
+      next.disabled = picked.length === 0;
+      next.style.opacity = picked.length ? "1" : ".55";
+    }else{
+      picked = [name];
+      qzState.picks[qzState.at] = picked;
+      Array.prototype.forEach.call(document.querySelectorAll("#qzOpts .qz-opt"), function(b){
+        b.classList.toggle("sel", b === btn);
+      });
+      play("tap");
+      setTimeout(qzNextQuestion, 280);
+    }
+  }
+
+  function qzNextQuestion(){
+    qzState.at++;
+    if(qzState.at >= qzState.qs.length){ qzCheck(); return; }
+    qzRenderQuestion();
+  }
+
+  var qzScanTimer = null, qzLoadTimer = null;
+  function qzCheck(){
+    /* 判分 */
+    var score = 0;
+    qzState.qs.forEach(function(q, i){
+      var picked = (qzState.picks[i] || []).slice().sort().join("|");
+      var ans = q.ans.slice().sort().join("|");
+      if(picked && picked === ans) score++;
+    });
+    qzState.score = score;
+    /* 按比例算等级，以后加题也不用改这里 */
+    var total = qzState.qs.length || 1;
+    var ratio = score / total;
+    qzState.tier = ratio >= 1 ? "love" : (ratio >= 0.6 ? "fan" : "pass");
+
+    document.getElementById("qzBar").style.width = "100%";
+    qzShowStage("load");
+
+    var scans = ["翻一翻直播录像", "数一数桌上的旺仔牛奶空瓶", "看看那座房子是不是随地建的", "核对服务器的施工名单", "把答卷递给出题的人"];
+    var scanEl = document.getElementById("qzScan");
+    var loadBar = document.getElementById("qzLoadBar");
+    loadBar.style.transition = "none";
+    loadBar.style.width = "0%";
+    requestAnimationFrame(function(){
+      loadBar.style.transition = "width 2.35s linear";
+      loadBar.style.width = "100%";
+    });
+    var si = 0;
+    if(scanEl) scanEl.textContent = scans[0];
+    clearInterval(qzScanTimer);
+    qzScanTimer = setInterval(function(){
+      si = (si + 1) % scans.length;
+      if(scanEl) scanEl.textContent = scans[si];
+    }, 480);
+
+    clearTimeout(qzLoadTimer);
+    qzLoadTimer = setTimeout(qzShowResult, 2400);
+  }
+
+  function qzShowResult(){
+    clearInterval(qzScanTimer);
+    var t = QZ_TIERS[qzState.tier] || QZ_TIERS.pass;
+    var box = document.getElementById("qzResultBox");
+    box.className = "qz-result " + t.cls;
+    document.getElementById("qzBadge").textContent = t.badge;
+    document.getElementById("qzTier").textContent = t.name;
+    document.getElementById("qzScore").textContent = "答对 " + qzState.score + " / " + qzState.qs.length + " 题";
+
+    /* 每次给两句不一样的鼓励 */
+    var pool = qzShuffle(t.words.slice());
+    var words = pool.slice(0, Math.min(2, pool.length));
+    document.getElementById("qzWords").innerHTML = words.map(function(w){
+      return "<p>" + qzEsc(w) + "</p>";
+    }).join("");
+
+    var rec = {
+      name: qzState.name,
+      id: qzState.id,
+      avatar: qzState.avatar || "",
+      tier: qzState.tier,
+      score: qzState.score,
+      ts: Date.now()
+    };
+    var localList = qzSaveRecord(rec);
+
+    function finish(list){
+      var rank = 0;
+      for(var i = 0; i < list.length; i++){
+        if(String(list[i].id).toLowerCase() === String(qzState.id).toLowerCase()){
+          rank = i + 1;
+          break;
+        }
+      }
+      qzState.list = list;
+      qzState.rank = rank;
+      document.getElementById("qzRankLine").innerHTML = "你目前在粉丝测试排名里排第 <b>" + (rank || "-") + "</b> 名，下拉可以看到完整榜单";
+      qzShowStage("result");
+      qzRenderBoard(list);
+    }
+
+    if(!QZ_ONLINE){ finish(localList); }
+    else{
+      qzCloudPost(rec, function(cloud){
+        if(cloud){ finish(cloud); return; }
+        /* 云函数没连上：本地留一份，并且把本机记录合并进去，别让人看不到自己 */
+        qzCloudList = null;
+        document.getElementById("qzRankLine").textContent = "在线榜暂时没连上，成绩先记在本机了";
+        finish(localList);
+      });
+    }
+    play(qzState.tier === "love" ? "ok" : "pop");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function qzAgain(){
+    qzState.at = 0;
+    qzState.picks = {};
+    qzState.qs = qzShuffle(QZ_BANK.map(function(item){
+      return {
+        q: item.q, multi: !!item.multi, tip: item.tip || "",
+        opts: qzShuffle(item.opts.slice()), ans: item.ans.slice()
+      };
+    }));
+    qzShowStage("test");
+    qzRenderQuestion();
+    play("pop");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function qzInit(){
+    var start = document.getElementById("qzStart");
+    if(!start) return;
+
+    start.addEventListener("click", qzStartTest);
+    var avPick = document.getElementById("qzAvPick"), avFile = document.getElementById("qzAvFile");
+    if(avPick && avFile){
+      avPick.addEventListener("click", function(){ avFile.click(); });
+      avFile.addEventListener("change", function(){
+        var f = this.files && this.files[0];
+        this.value = "";
+        if(!f) return;
+        qzAvRead(f, function(data){
+          if(!data){ toast("这张图读不出来，换一张试试"); return; }
+          qzAvPaint(data);
+          var m = qzMeGet();
+          qzMeSet(m.name || "", m.id || "", data);
+          if(m.id) qzPatchAvatar(m.id, data);
+          toast("头像先存好了，开始测试就带上榜单");
+          play("ok");
+        });
+      });
+    }
+    var avClr = document.getElementById("qzAvClr");
+    if(avClr) avClr.addEventListener("click", function(){
+      qzAvPaint("");
+      var m = qzMeGet();
+      qzMeSet(m.name || "", m.id || "", "");
+      play("pop");
+    });
+    ["qzNameIn", "qzIdIn"].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.addEventListener("keydown", function(ev){
+        if(ev.key === "Enter"){ ev.preventDefault(); qzStartTest(); }
+      });
+    });
+    document.getElementById("qzRefresh").addEventListener("click", function(){
+      qzCloudList = null;
+      qzRenderBoard();
+      toast(QZ_ONLINE ? "正在拉取最新排名…" : "排名已刷新");
+      play("pop");
+    });
+    document.getElementById("qzOpts").addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest(".qz-opt") : null;
+      if(b) qzPickOption(b);
+    });
+    document.getElementById("qzNext").addEventListener("click", function(){ play("tap"); qzNextQuestion(); });
+    document.getElementById("qzQuit").addEventListener("click", function(){ qzShowStage("intro"); location.hash = "#/"; });
+    document.getElementById("qzAgain").addEventListener("click", qzAgain);
+    document.getElementById("qzBoardBtn").addEventListener("click", function(){
+      var bw = document.getElementById("qzBoardWrap");
+      if(bw && bw.scrollIntoView) bw.scrollIntoView({ behavior: "smooth", block: "start" });
+      else window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    });
+    qzShowStage("intro");
+  }
+
+  /* 一进站就直接开画 */
+  function enterSite(){
+    render();
+  }
+  /* ---------- 头像小工具 ---------- */
+  function safeAv(u){
+    return (typeof u === "string" && u.indexOf("data:image/") === 0 && u.length < 120000) ? u : "";
+  }
+  function fillAv(el, name, av){
+    if(!el) return;
+    var safe = safeAv(av);
+    el.innerHTML = safe ? '<img src="' + safe + '" alt="" />' : qzEsc(String(name || "?").slice(0, 1) || "?");
+  }
+  function qzPaintMe(){
+    var m = qzMeGet();
+    var ni = document.getElementById("qzNameIn"), ii = document.getElementById("qzIdIn");
+    if(ni && !ni.value) ni.value = m.name || "";
+    if(ii && !ii.value) ii.value = m.id || "";
+    qzAvPaint(safeAv(m.avatar));
+  }
+  /* ---------- 首页通知（只读，内容由站点后端的通知接口给出） ---------- */
+  var NOTICE = { items: [], timer: null, loaded: false };
+  var NOTICE_API = "/.netlify/functions/bbs";
+  var NOTICE_ONLINE = /^https?:$/.test(location.protocol);
+
+  function noticeAgo(ts){
+    var d = Math.max(0, Date.now() - (parseInt(ts, 10) || 0));
+    var m = Math.floor(d / 60000);
+    if(m < 1) return "刚刚";
+    if(m < 60) return m + " 分钟前";
+    var h = Math.floor(m / 60);
+    if(h < 24) return h + " 小时前";
+    var day = Math.floor(h / 24);
+    if(day < 30) return day + " 天前";
+    return Math.floor(day / 30) + " 个月前";
+  }
+  function noticeKind(k){
+    return k === "host" ? { ic: "🎙", lb: "主播通知" } : { ic: "📢", lb: "官方通知" };
+  }
+  function noticeRowHtml(n){
+    var m = noticeKind(n.kind);
+    return '<div class="nt' + (n.kind === "host" ? " host" : "") + '">' +
+      '<i>' + m.ic + '</i>' +
+      '<div class="nt-body"><b>' + m.lb + '</b><span>' + qzEsc(n.text) + '</span></div>' +
+      '<u>' + noticeAgo(n.ts) + '</u>' +
+    '</div>';
+  }
+  function noticePaint(){
+    var box = document.getElementById("homeNotice");
+    if(!box) return;
+    var items = (NOTICE.items || []).slice(0, 4);
+    if(!items.length){ box.innerHTML = ""; box.style.display = "none"; return; }
+    box.innerHTML = items.map(noticeRowHtml).join("");
+    box.style.display = "";
+  }
+  function noticeLoad(cb){
+    if(!NOTICE_ONLINE){
+      NOTICE.loaded = true;
+      noticePaint();
+      if(cb) cb(null);
+      return;
+    }
+    fetch(NOTICE_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "notice" })
+    }).then(function(r){ return r.json(); }).then(function(d){
+      if(d && d.ok && d.items){
+        NOTICE.items = d.items || [];
+        NOTICE.loaded = true;
+        noticePaint();
+      }
+      if(cb) cb(d);
+    }).catch(function(){ if(cb) cb(null); });
+  }
+  function noticePollStart(){
+    if(NOTICE.timer) return;
+    NOTICE.timer = setInterval(function(){
+      if(document.hidden) return;
+      noticeLoad();
+    }, 15000);
+  }
+
+  /* ---------- 视图路由 ---------- */
+  var NAMES = { home:"home", about:"about", packs:"packs", fans:"fans", download:"download", shaders:"shaders", shader:"shader", memory:"memory", album:"album", self:"self", quiz:"quiz" };
+  function render(){
+    var hash = location.hash || "#/";
+    var parts = hash.replace(/^#\/?/, "").split("/");
+    var name = NAMES[parts[0]] || "home";
+    if(name === "download") renderPack(parts[1] || "server");
+    if(name === "home"){ noticePaint(); noticeLoad(); noticePollStart(); }
+    if(name === "shader") renderShader(parts[1] || "kappa");
+    if(name === "fans") renderFans();
+    if(name === "memory"){ renderMemoryBits(); renderAlbum(); renderSelf(); }
+    if(name === "album") renderAlbum();
+    if(name === "self") renderSelf();
+    if(name === "quiz"){
+      qzPaintMe();
+      qzRenderBoard();
+      qzPollStart();
+      qzMineWatch();
+      if(qzState.stage === "intro") qzShowStage("intro");
+    }
+    document.querySelectorAll(".view").forEach(function(v){
+      v.classList.toggle("active", v.id === "view-" + name);
+    });
+    if(name !== "quiz") qzMineUnfloat();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  window.addEventListener("hashchange", function(){ render(); play("pop"); });
+
+  /* 一进站就直接开画 */
+  enterSite();
+
+  render();
+
+  /* 素材是外置文件：万一张图没传上来，给个温和的占位，不要出现裂图 */
+  document.addEventListener("error", function(e){
+    var t = e.target;
+    if(!t || t.tagName !== "IMG") return;
+    if(String(t.getAttribute("src") || "").indexOf("assets/") !== 0) return;
+    /* 缩略图还没生成时，退回原图，不要直接判失败 */
+    var _s = String(t.getAttribute("src") || "");
+    if(_s.indexOf("/webp/th/") > -1){
+      t.removeAttribute("srcset");
+      t.setAttribute("src", _s.replace("/webp/th/", "/webp/"));
+      return;
+    }
+    if(t.dataset && t.dataset.failed) return;
+    if(t.dataset) t.dataset.failed = "1";
+    t.classList.add("img-fail");
+    t.alt = "这张图没加载出来";
+  }, true);
+
+  /* 返回按钮 */
+  document.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-back]") : null;
+    if(!b) return;
+    if(location.hash.indexOf("#/download/") === 0 || location.hash.indexOf("#/shader/") === 0){
+      if(history.length > 1){ history.back(); } else { location.hash = "#/packs"; }
+      return;
+    }
+    if(location.hash.indexOf("#/album") === 0 || location.hash.indexOf("#/self") === 0){
+      if(history.length > 1){ history.back(); } else { location.hash = "#/memory"; }
+      return;
+    }
+    if(history.length > 1 && document.referrer !== ""){ history.back(); }
+    else { location.hash = "#/"; }
+  });
+
+  /* ---------- 小彩蛋（主播简介页） ---------- */
+  var EGG_SRC = asset("assets/video/egg-about.mp4");
+  var eggBtn = document.getElementById("egg");
+  var eggMask = document.getElementById("eggMask");
+  var eggVideo = document.getElementById("eggVideo");
+  var eggBlobUrl = "";
+
+  /* 视频是内嵌在网页里的（base64），播放前换成 blob 地址，
+     这样手机上（包括 iOS）也能正常播，不用再走网络 */
+  function eggRealSrc(src){
+    if(src.indexOf("data:video") !== 0) return src;
+    if(eggBlobUrl) return eggBlobUrl;
+    try{
+      var head = src.indexOf(",") + 1;
+      var mime = src.slice(5, src.indexOf(";", 5)) || "video/mp4";
+      var bin = atob(src.slice(head));
+      var buf = new Uint8Array(bin.length);
+      for(var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      eggBlobUrl = URL.createObjectURL(new Blob([buf], { type: mime }));
+    }catch(e){ return src; }
+    return eggBlobUrl;
+  }
+
+  function openEgg(src){
+    if(!eggMask || !eggVideo) return;
+    eggMask.classList.add("show");
+    eggMask.setAttribute("aria-hidden", "false");
+    var real = eggRealSrc(src);
+    if(eggVideo.getAttribute("src") !== real) eggVideo.setAttribute("src", real);
+    try{ eggVideo.currentTime = 0; }catch(e){}
+    var pr = eggVideo.play();
+    if(pr && pr.catch) pr.catch(function(){});
+    S.ok();
+  }
+
+  function closeEgg(){
+    if(!eggMask || !eggMask.classList.contains("show")) return;
+    eggMask.classList.remove("show");
+    eggMask.setAttribute("aria-hidden", "true");
+    try{ eggVideo.pause(); }catch(e){}
+  }
+
+  if(eggMask){
+    if(eggBtn) eggBtn.addEventListener("click", function(){ openEgg(EGG_SRC); });
+    document.getElementById("eggClose").addEventListener("click", function(){ closeEgg(); play("pop"); });
+    eggMask.addEventListener("click", function(e){ if(e.target === eggMask) closeEgg(); });
+    eggVideo.addEventListener("ended", closeEgg);
+
+    /* 别让人轻易把彩蛋视频存下来：右键、拖拽、长按菜单都挡掉 */
+    eggMask.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    eggVideo.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    eggVideo.addEventListener("dragstart", function(e){ e.preventDefault(); });
+    eggVideo.addEventListener("mousedown", function(e){ e.preventDefault(); });
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape" || e.key === "Esc") closeEgg();
+      var k = (e.key || "").toLowerCase();
+      if((e.ctrlKey || e.metaKey) && (k === "s" || k === "u")){
+        if(eggMask.classList.contains("show")) e.preventDefault();
+      }
+    });
+  }
+
+  /* ---------- 复制服务器地址 ---------- */
+  document.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest(".ip-copy") : null;
+    if(!b) return;
+    var ip = b.getAttribute("data-ip") || "zjv.rainplay.cn:10322";
+    copyText(ip, function(){
+      S.ok();
+      b.classList.add("copied");
+      b.innerHTML = ip + " 已复制 ✓";
+      toast("服务器地址已复制 ✨ 进游戏添加服务器就能用");
+      setTimeout(function(){
+        b.classList.remove("copied");
+        b.innerHTML = ip + '<i>⧉</i>';
+      }, 1900);
+    }, function(){ toast("长按地址也能复制哦"); });
+  });
+
+  /* ---------- 复制 QQ 号 ---------- */
+  function copyText(text, done, fail){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0"; ta.style.top = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){}
+      ta.remove();
+      if(ok) done(); else fail();
+    }
+  }
+
+  var qqBtn = document.querySelector(".qq-copy");
+  if(qqBtn){
+    qqBtn.addEventListener("click", function(){
+      var qq = "2145391474";
+      copyText(qq, function(){
+        S.ok();
+        qqBtn.classList.add("copied");
+        qqBtn.innerHTML = qq + " 已复制 ✓";
+        toast("QQ 号 2145391474 已复制 ✨");
+        setTimeout(function(){
+          qqBtn.classList.remove("copied");
+          qqBtn.innerHTML = qq + '<i>⧉</i>';
+        }, 1800);
+      }, function(){ toast("长按 QQ 号也能复制哦"); });
+    });
+  }
+
+  /* ---------- 复制抖音号 ---------- */
+  var copyBtn = document.getElementById("copyId");
+  if(copyBtn){
+    copyBtn.addEventListener("click", function(){
+      var id = "Lucky_fugui";
+      function done(){
+        S.ok();
+        copyBtn.querySelector(".cp").textContent = "已复制 ✓";
+        toast("抖音号 Lucky_fugui 已复制 ✨");
+        setTimeout(function(){
+          var cp = copyBtn.querySelector(".cp");
+          if(cp) cp.textContent = "复制 ⧉";
+        }, 1800);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(id).then(done).catch(fallback);
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = id;
+        ta.style.position = "fixed"; ta.style.opacity = "0"; ta.style.top = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch(e){}
+        ta.remove();
+        if(ok) done();
+        else toast("长按上面的抖音号也能复制哦");
+      }
+    });
+  }
+  /* ---------- 看图浮层 ---------- */
+  lbInit();
+  /* 首页那张最新的合影缩略图，开局就填上 */
+  renderMemoryBits();
+  /* ---------- 真爱粉测试 ---------- */
+  qzInit();
+})();
+</script>
+</body>
+</html>
